@@ -341,7 +341,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -704,7 +704,7 @@ function viewTopic(cl, p, speaking){
       <div class="t-title" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}</div>
       <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
     </div>
-    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes. Le chronomètre démarre tout seul à la fin du compte à rebours, ou dès que tu touches <strong>Je commence</strong>.'}</p>
+    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Voici un rappel des étapes. Clique sur le bouton « <strong>Je commence</strong> » ou attends la fin du timer.'}</p>
     <ol class="steps${t.steps.length > 8 ? ' dense' : ''}" lang="en">${steps}</ol>
     <div class="t-bottom">${bottom}</div>
   </main></div>`;
@@ -730,7 +730,7 @@ function viewTopicSolo(cl, p, t, speaking){
           <p lang="en">${rich(fill('"Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."', ctx).replace(/([?!])(<\/strong>)?\./g, '$1$2'))}</p></div>
         <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
       </div>
-      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Le chronomètre démarre tout seul à la fin du compte à rebours, ou dès que tu touches <strong>Je commence</strong>.'}</p>
+      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Clique sur le bouton « <strong>Je commence</strong> » ou attends la fin du timer.'}</p>
     </div>
     <div class="t-bottom">${bottomBar(p, speaking)}</div>
   </main></div>`;

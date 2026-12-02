@@ -177,10 +177,6 @@ body.admin,body.admin .screen{background:var(--abg)}
 .t-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .t-bottom p{margin:0;font-size:16px;color:var(--muted)}
 .btn-go{height:76px;padding:0 44px;border-radius:20px;border:none;background:var(--green);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 var(--green-d)}
-.btn-go{position:relative;overflow:hidden}
-.btn-go .cd-fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(255,255,255,.16);transform-origin:left center;pointer-events:none}
-.btn-go .cd-lbl{position:relative;display:flex;align-items:center;gap:14px}
-.btn-go .cd-num{position:relative;min-width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.95);color:var(--green-d);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;margin-left:4px}
 .btn-go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
 .btn-stop{height:76px;padding:0 44px;border-radius:20px;border:none;background:#262626;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #000}
 .btn-stop:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
@@ -341,7 +337,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.0';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -354,8 +350,7 @@ const END_DELAY = 10000;     // retour automatique à la liste (ms)
 const TAP_GUARD = 450;       // anti double-appui après changement d'écran (ms)
 const SHUFFLE_MS = 1400;     // animation du tirage (ms)
 const MAX_TOPICS = 6, MIN_TOPICS = 2;
-const MIN_TALK_MS = 2 * 60000;
-const AUTO_START_MS = 10000;   // compte à rebours avant le démarrage automatique   // en dessous : avertissement en rouge à la fin
+const MIN_TALK_MS = 2 * 60000;   // en dessous : avertissement en rouge à la fin
 const OLD_STEP1 = 'Say: "Code {code}. My name is … and I\'m in class {class}."';
 const NEW_STEP1 = 'Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."';
 
@@ -397,7 +392,7 @@ function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ---------------- état ---------------- */
 function defaultState(){
-  return { v:1, settings:{ pinHash:null, email:'', ntfyTopic:'pupitre-'+token(14), ntfyToken:'', timerMin:3 },
+  return { v:1, settings:{ pinHash:null, email:'', ntfyTopic:'pupitre-'+token(14), timerMin:3 },
     classes:[], sessions:[], passages:[], activeSessionId:null, flow:{screen:'list'}, outbox:[], step1v2:true,
     pinFails:0, pinLockUntil:0 };
 }
@@ -489,28 +484,15 @@ function newCode(classId){
 function fill(text, ctx){ return String(text).replace(/\{topic\}|\{sujet\}/gi, ctx.topic ?? '').replace(/\{n\}|\{num\}/gi, ctx.num ?? '').replace(/\{code\}/gi, ctx.code ?? '').replace(/\{class\}|\{classe\}/gi, ctx.cls ?? '').replace(/\{name\}|\{nom\}/gi, ctx.name ?? '').replace(/([?!])(\*\*)?\./g, '$1$2'); }
 
 /* ---------------- envoi des notifications (ntfy) ---------------- */
-function ntfyAuthParam(){
-  const tk = (S.settings.ntfyToken || '').trim(); if(!tk) return '';
-  return '?auth=' + btoa('Bearer ' + tk).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
 async function ntfyPost(msg, timeoutMs = 8000){
   const topic = (S.settings.ntfyTopic || '').trim();
   if(!topic) throw new Error('no-topic');
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     // corps JSON sans en-tête Content-Type : requête « simple », sans pré-vérification CORS
-    const r = await fetch(NTFY_URL + ntfyAuthParam(), { method:'POST', body: JSON.stringify(Object.assign({topic}, msg)), signal: ctl.signal, cache:'no-store' });
-    if(!r.ok){
-      let detail = ''; try { const j = await r.json(); detail = j.error || ''; } catch(_) {}
-      const e = new Error('http-' + r.status); e.status = r.status; e.detail = detail; throw e;
-    }
+    const r = await fetch(NTFY_URL, { method:'POST', body: JSON.stringify(Object.assign({topic}, msg)), signal: ctl.signal, cache:'no-store' });
+    if(!r.ok){ const e = new Error('http-' + r.status); e.status = r.status; throw e; }
   } finally { clearTimeout(t); }
-}
-function mailRefusal(e){
-  if(!(S.settings.ntfyToken || '').trim()) return "ntfy.sh n'envoie plus de mails sans compte. Crée un compte gratuit sur ntfy.sh, vérifie ton adresse mail, puis colle ton jeton d'accès dans les réglages.";
-  if(e && (e.status === 401 || e.status === 403)) return "Jeton d'accès ntfy refusé : vérifie-le dans les réglages.";
-  if(e && e.status === 429) return 'Limite de mails ntfy.sh atteinte pour aujourd\'hui (5 par jour avec un compte gratuit).';
-  return "Mail refusé par ntfy.sh" + (e && e.detail ? ` : ${e.detail}` : '') + ". Vérifie que cette adresse est bien vérifiée dans ton compte ntfy.";
 }
 function splitMessage(text, max = 3600){
   const enc = new TextEncoder(); if(enc.encode(text).length <= max) return [text];
@@ -533,24 +515,20 @@ function enqueue(kind, msg){
 }
 let flushing = false;
 async function flushOutbox(){
-  if(flushing || !S.outbox.some(x => !x.blocked)) return;
+  if(flushing || !S.outbox.length) return;
   flushing = true;
   try {
-    for(const item of S.outbox.filter(x => !x.blocked)){
-      try { await ntfyPost(item.msg); S.outbox = S.outbox.filter(x => x.id !== item.id); save(); }
+    while(S.outbox.length){
+      const item = S.outbox[0];
+      try { await ntfyPost(item.msg); S.outbox.shift(); save(); }
       catch(e){
         item.tries++; item.lastError = String(e.message || e);
-        if(e.status && e.status >= 400 && e.status < 500 && e.status !== 408){
-          if(item.kind === 'mail' || e.status === 429){ item.blocked = true; item.reason = item.kind === 'mail' ? mailRefusal(e) : 'Limite ntfy.sh atteinte.'; }
-          else S.outbox = S.outbox.filter(x => x.id !== item.id);
-          save(); continue;
-        }
+        if(e.status && e.status >= 400 && e.status < 500 && e.status !== 429 && e.status !== 408) { S.outbox.shift(); }
         save(); break;
       }
     }
   } finally { flushing = false; if(ui.mode === 'admin' && ui.tab === 'reglages' && !ui.edit) render(); }
 }
-function unblockOutbox(){ for(const x of S.outbox) delete x.blocked; save(); }
 setInterval(flushOutbox, 20000);
 window.addEventListener('online', flushOutbox);
 
@@ -584,24 +562,6 @@ function afterRender(){
       const nT = Math.max(MIN_TOPICS, (getClass((getPassage(f.passageId) || {}).classId) || {topics:[]}).topics.length);
       timers.push(setInterval(() => { if(card) card.textContent = (k++ % nT) + 1; }, 110));
       timers.push(setTimeout(render, f.revealAt - now() + 20));
-    }
-    if(f.screen === 'topic' && !(f.revealAt && now() < f.revealAt)){
-      const p = getPassage(f.passageId);
-      if(p && p.startAt == null){
-        if(!f.autoAt){ f.autoAt = now() + AUTO_START_MS; save(); }
-        let last = now();
-        const cd = () => {
-          const t = now(), dt = t - last; last = t;
-          if($('#modal').classList.contains('on')){ S.flow.autoAt += dt; return; }   // en pause pendant une fenêtre
-          const left = S.flow.autoAt - t;
-          if(left <= 0){ autoStart(); return; }
-          const n = $('#cdnum'), fl = $('#cdfill');
-          if(n) n.textContent = Math.ceil(left / 1000);
-          if(fl) fl.style.transform = `scaleX(${Math.max(0, Math.min(1, left / AUTO_START_MS))})`;
-        };
-        cd(); timers.push(setInterval(cd, 100));
-        timers.push(setInterval(() => save(), 1000));
-      }
     }
     if(f.screen === 'speaking') { tickTimer(); timers.push(setInterval(tickTimer, 250)); }
     if(f.screen === 'end'){
@@ -704,7 +664,7 @@ function viewTopic(cl, p, speaking){
       <div class="t-title" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}</div>
       <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
     </div>
-    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Voici un rappel des étapes. Clique sur le bouton « <strong>Je commence</strong> » ou attends la fin du timer.'}</p>
+    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes, puis touche <strong>Je commence</strong> au moment où tu commences à parler.'}</p>
     <ol class="steps${t.steps.length > 8 ? ' dense' : ''}" lang="en">${steps}</ol>
     <div class="t-bottom">${bottom}</div>
   </main></div>`;
@@ -714,7 +674,7 @@ function bottomBar(p, speaking){
   return speaking
     ? `<div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring" id="tmring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg><span id="tm">0:00</span><span class="tm-total">/ ${fmtTimer(total)}</span></div>
        <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
-    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start" aria-label="Je commence"><span class="cd-fill" id="cdfill"></span><span class="cd-lbl">${ICON.mic}Je commence</span><span class="cd-num" id="cdnum" aria-hidden="true">${Math.round(AUTO_START_MS / 1000)}</span></button>`;
+    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
 }
 function viewTopicSolo(cl, p, t, speaking){
   const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId), topic: '**' + plain(t.title).replace(/[.\s]+$/, '') + '**', num: p.topic };
@@ -730,7 +690,7 @@ function viewTopicSolo(cl, p, t, speaking){
           <p lang="en">${rich(fill('"Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."', ctx).replace(/([?!])(<\/strong>)?\./g, '$1$2'))}</p></div>
         <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
       </div>
-      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Clique sur le bouton « <strong>Je commence</strong> » ou attends la fin du timer.'}</p>
+      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Quand tu es prêt, touche <strong>Je commence</strong> et commence à parler.'}</p>
     </div>
     <div class="t-bottom">${bottomBar(p, speaking)}</div>
   </main></div>`;
@@ -800,13 +760,6 @@ actions.start = () => {
   if(p.startAt == null) p.startAt = now();
   go({screen:'speaking', passageId:p.id});
 };
-function autoStart(){
-  const f = S.flow; if(f.screen !== 'topic' || ui.mode !== 'student') return;
-  const p = getPassage(f.passageId); if(!p) return;
-  if(p.startAt == null) p.startAt = now();
-  p.autoStarted = true;
-  go({screen:'speaking', passageId:p.id});
-}
 actions['finish-ask'] = () => {
   if(S.flow.screen !== 'speaking') return;
   const p = getPassage(S.flow.passageId); if(!p || p.startAt == null) return;
@@ -866,7 +819,7 @@ function modal(html){ const m = $('#modal'); m.innerHTML = html; m.classList.add
 function closeModal(){ const m = $('#modal'); m.classList.remove('on'); m.innerHTML = ''; }
 actions['modal-close'] = () => closeModal();
 let toastT;
-function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? (msg.length > 90 ? 11000 : 6000) : 3500); }
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 6000 : 3500); }
 
 /* ---------------- code enseignant ---------------- */
 async function hashPin(pin){
@@ -936,9 +889,7 @@ function viewAdmin(){
 actions.tab = el => { if(ui.edit && ui.edit.dirty){ return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); }); } ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); };
 actions['to-student'] = () => {
   if(ui.edit && ui.edit.dirty) return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; render(); });
-  ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; $('#toast').className = '';
-  if(S.flow.screen === 'topic'){ delete S.flow.autoAt; save(); }   // le compte à rebours repart de 10 s
-  render();
+  ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; $('#toast').className = ''; render();
 };
 function confirmBox(title, text, okLabel, okClass, fn){
   confirmBox.fn = fn;
@@ -1197,10 +1148,8 @@ function viewSettings(){
       <div class="stepper"><button type="button" data-action="timer" data-d="-0.5" aria-label="Diminuer">−</button><output>${String(st.timerMin).replace('.', ',')} min</output><button type="button" data-action="timer" data-d="0.5" aria-label="Augmenter">+</button></div></div>
     <label class="f">Adresse mail pour les récapitulatifs<input type="email" id="set-email" value="${esc(st.email)}" placeholder="prenom.nom@exemple.ch" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
     <label class="f">Canal de notification (à saisir aussi dans l'app ntfy de ton téléphone)<input type="text" id="set-topic" value="${esc(st.ntfyTopic)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="f">Jeton d'accès ntfy (indispensable pour les mails : compte gratuit sur ntfy.sh, adresse vérifiée, 5 mails par jour)<input type="text" id="set-token" value="${esc(st.ntfyToken || '')}" placeholder="tk_…" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     <div class="rowx"><button type="button" class="btn sm prim" data-action="save-settings">Enregistrer</button><button type="button" class="btn sm" data-action="test-notif">Envoyer une notification et un mail de test</button></div>
-    ${ob.filter(x => x.blocked).length ? `<div class="warn"><strong>${ob.filter(x => x.blocked).length} mail(s) refusé(s)</strong> : ${esc(ob.find(x => x.blocked).reason || '')}</div>` : ''}
-    <p class="note">${ob.length ? `<strong>${ob.length} envoi(s) en attente</strong>${ob.some(x => !x.blocked) ? ' (pas de réseau ?)' : ''} <button type="button" class="btn sm" data-action="flush">Réessayer</button> <button type="button" class="btn sm danger" data-action="clear-outbox">Abandonner</button>` : 'Aucun envoi en attente.'}</p>
+    <p class="note">${ob.length ? `<strong>${ob.length} envoi(s) en attente</strong> (pas de réseau ?) <button type="button" class="btn sm" data-action="flush">Réessayer</button> <button type="button" class="btn sm danger" data-action="clear-outbox">Abandonner</button>` : 'Aucun envoi en attente.'}</p>
     <div class="rowx" style="border-top:1px solid #EDEFF2;padding-top:12px"><span style="font-size:16px">Code enseignant</span><span class="spacer"></span><button type="button" class="btn sm" data-action="change-pin">Modifier le code</button></div>
     <div class="rowx"><span style="font-size:16px">Sauvegarde complète</span><span class="spacer"></span><button type="button" class="btn sm" data-action="backup">Exporter</button><button type="button" class="btn sm" data-action="restore">Importer</button></div>
     <div class="rowx"><span style="font-size:16px">Tout effacer sur cet iPad</span><span class="spacer"></span><button type="button" class="btn sm danger" data-action="wipe">Effacer…</button></div>
@@ -1209,15 +1158,13 @@ function viewSettings(){
 }
 actions.timer = el => { const v = Math.round((Number(S.settings.timerMin) + Number(el.dataset.d)) * 2) / 2; S.settings.timerMin = Math.min(10, Math.max(1, v)); save(); render(); };
 function readSettingsForm(){
-  const e = $('#set-email'), t = $('#set-topic'), k = $('#set-token'); if(!e || !t) return true;
-  const email = e.value.trim(), topic = t.value.trim(), tok = k ? k.value.trim() : (S.settings.ntfyToken || '');
-  if(tok && !/^tk_[A-Za-z0-9]{10,}$/.test(tok)){ toast('Jeton ntfy invalide : il commence par « tk_ » (copie-le en entier).', true); return false; }
+  const e = $('#set-email'), t = $('#set-topic'); if(!e || !t) return true;
+  const email = e.value.trim(), topic = t.value.trim();
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Adresse mail invalide.', true); return false; }
   if(!/^[A-Za-z0-9_-]{1,64}$/.test(topic)){ toast('Canal : lettres, chiffres, - et _ uniquement (sans espace).', true); return false; }
-  const changed = tok !== (S.settings.ntfyToken || '') || email !== S.settings.email;
-  S.settings.email = email; S.settings.ntfyTopic = topic; S.settings.ntfyToken = tok; if(changed) unblockOutbox(); save(); return true;
+  S.settings.email = email; S.settings.ntfyTopic = topic; save(); return true;
 }
-actions['save-settings'] = () => { if(readSettingsForm()){ toast('Réglages enregistrés.'); render(); flushOutbox(); } };
+actions['save-settings'] = () => { if(readSettingsForm()){ toast('Réglages enregistrés.'); render(); } };
 actions['test-notif'] = async () => {
   if(!readSettingsForm()) return;
   toast('Envoi du test…');
@@ -1225,10 +1172,10 @@ actions['test-notif'] = async () => {
   catch(e){ toast("La notification n'est pas partie : vérifie le réseau (ou le partage de connexion).", true); return; }
   if(S.settings.email){
     try { await ntfyPost({ title:'Test du pupitre', message:'Le mail fonctionne.', email: S.settings.email }); toast('Notification et mail envoyés. Vérifie ton téléphone et ta boîte mail.'); }
-    catch(e){ toast(e.status ? `Notification envoyée, mais le mail a été refusé. ${mailRefusal(e)}` : "Notification envoyée, mais le mail n'est pas parti (réseau).", true); }
+    catch(e){ toast(`Notification envoyée, mais le mail a été refusé (${e.message}).`, true); }
   } else toast('Notification envoyée. Ajoute une adresse mail pour tester le mail.');
 };
-actions.flush = () => { unblockOutbox(); flushOutbox(); toast('Nouvel essai lancé.'); };
+actions.flush = () => { flushOutbox(); toast('Nouvel essai lancé.'); };
 actions['clear-outbox'] = () => confirmBox('Abandonner les envois en attente ?', 'Les messages en attente ne partiront jamais. Les données restent dans le tableau.', 'Abandonner', 'b-red', () => { S.outbox = []; save(); render(); });
 actions['change-pin'] = () => openPin('change1');
 actions.backup = () => { const d = new Date(); deliverFile(`pupitre-sauvegarde-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`, 'application/json', JSON.stringify(Object.assign({app:'pupitre', exportedAt: now()}, S), null, 1)); };

@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pupitre">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Test oral au pupitre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1F2328; --ink2:#3D444D; --muted:#57606A; --faint:#6B7178;
+  --bg:#F6F5F2; --abg:#EEF1F5; --line:#E3E1DC; --aline:#DDE2E8;
+  --blue:#1D4E89; --blue-d:#12355F; --blue-l:#E6EDF6;
+  --green:#1E7A4A; --green-d:#135233; --green-l:#DFF3E8;
+  --orange:#C2410C; --orange-d:#8A2E0B; --orange-l:#FFF1E6; --orange-b:#F2AA82;
+  --topic:#404040; --topic-l:#EDEDED;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overscroll-behavior:none}
+body{font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+#app{height:100%}
+.screen{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.student{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.student .screen{background:var(--bg)}
+body.admin,body.admin .screen{background:var(--abg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- student header ---------- */
+.s-head{flex:none;height:76px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);gap:16px}
+.s-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.badge-test{flex:none;background:var(--topic);color:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px;letter-spacing:.5px}
+.s-title{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-help{flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:26px;border:2px solid var(--orange-b);background:var(--orange-l);color:var(--orange-d);font-size:18px;font-weight:600}
+.btn-help:active{background:#FFE2CC}
+
+/* ---------- list ---------- */
+.s-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:28px 44px 0;gap:20px}
+.s-titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.s-titlerow h1{margin:0;font-size:38px;font-weight:700}
+.s-titlerow p{margin:0;font-size:17px;color:var(--muted)}
+.names{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:16px}
+.name{min-height:66px;border-radius:14px;border:2px solid #D5D2CB;background:#fff;font-size:clamp(17px,1.6vw,21px);font-weight:600;line-height:1.2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;text-align:left;box-shadow:0 2px 0 #D5D2CB}
+.name span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.name svg{flex:none}
+.name.long{font-size:clamp(15px,1.35vw,18px)}
+.name:active{background:#F0EEE9}
+.name.done{border:2px dashed #CFCCC5;background:#EDECE8;color:var(--faint);font-weight:500;box-shadow:none}
+.s-foot{flex:none;height:60px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--faint);font-size:14px}
+.btn-lock{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:none;background:transparent;color:var(--faint);font-size:14px}
+.allDone{background:var(--green-l);color:var(--green-d);border-radius:14px;padding:14px 18px;font-size:18px;font-weight:600}
+.s-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 60px}
+.s-empty h1{margin:0;font-size:34px}
+.s-empty p{margin:0;font-size:19px;color:var(--ink2)}
+
+/* ---------- hello ---------- */
+.hello{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 60px;text-align:center}
+.hello .hi{margin:0;font-size:24px;color:var(--muted)}
+.hello h1{margin:0;font-size:60px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.hello .lead{margin:6px 0 24px;font-size:21px;color:var(--ink2);max-width:640px;line-height:1.5}
+.btn-draw{width:min(560px,90%);height:150px;border-radius:28px;border:none;background:var(--blue);color:#fff;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:22px;box-shadow:0 8px 0 var(--blue-d)}
+.btn-draw:active{transform:translateY(4px);box-shadow:0 4px 0 var(--blue-d)}
+.btn-back{margin-top:30px;height:52px;padding:0 24px;border-radius:26px;border:2px solid #D5D2CB;background:#fff;color:var(--ink2);font-size:18px;font-weight:500;display:flex;align-items:center;gap:10px}
+
+/* ---------- shuffle ---------- */
+.shuffle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.shuffle p{margin:0;font-size:22px;color:var(--muted)}
+.shuffle-card{width:300px;height:190px;border-radius:24px;background:var(--topic);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 0 #262626;animation:wob .24s infinite alternate ease-in-out}
+.shuffle-card b{font-size:20px;letter-spacing:2px}
+.shuffle-card span{font-size:96px;font-weight:700;line-height:1}
+@keyframes wob{from{transform:rotate(-3deg) scale(.98)}to{transform:rotate(3deg) scale(1.02)}}
+
+/* ---------- topic ---------- */
+.t-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:18px 36px 18px}
+.t-row{flex:none;display:flex;gap:14px;min-height:100px}
+.t-num{width:116px;flex:none;border-radius:14px;background:var(--topic);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t-num b{font-size:15px;letter-spacing:1px}
+.t-num span{font-size:50px;font-weight:700;line-height:1}
+.t-title{flex:1;min-width:0;border-radius:14px;background:var(--topic-l);padding:12px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.t-title b{font-size:clamp(23px,2.2vw,32px);font-weight:700;line-height:1.2}
+.t-title i{font-size:clamp(16px,1.5vw,21px);color:var(--ink2);line-height:1.35}
+.t-code{width:150px;flex:none;border-radius:14px;background:#fff;border:3px solid var(--blue);color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t-code b{font-size:15px;font-weight:600}
+.t-code span{font-size:50px;font-weight:700;line-height:1}
+.t-hint{flex:none;margin:0;font-size:17px;color:var(--ink2)}
+.steps{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.step{flex:1 1 0;min-height:44px;max-height:84px;display:flex;align-items:stretch;background:#fff;border-radius:10px;overflow:hidden}
+.step-n{width:54px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border-left:7px solid}
+.step-t{flex:1;min-width:0;display:flex;align-items:center;padding:4px 18px;font-size:clamp(17px,1.55vw,22px);line-height:1.3}
+.step-b{width:clamp(100px,9vw,130px);flex:none;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.45vw,20px);font-weight:700;text-align:center;padding:0 6px}
+.t-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.t-bottom p{margin:0;font-size:16px;color:var(--muted)}
+.btn-go{height:76px;padding:0 44px;border-radius:20px;border:none;background:var(--green);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 var(--green-d)}
+.btn-go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
+.btn-stop{height:76px;padding:0 44px;border-radius:20px;border:none;background:#262626;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #000}
+.btn-stop:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
+.timer{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:16px;font-variant-numeric:tabular-nums}
+.timer .bar{width:140px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.timer .bar i{display:block;background:#A6A6A6;width:0}
+
+/* ---------- end ---------- */
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 60px;text-align:center}
+.big-check{width:120px;height:120px;border-radius:60px;background:var(--green-l);color:var(--green);display:flex;align-items:center;justify-content:center}
+.end h1{margin:6px 0 0;font-size:54px;font-weight:700;overflow-wrap:anywhere}
+.end .sub{margin:0;font-size:22px;color:var(--ink2)}
+.end .card{margin-top:18px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px 40px;display:flex;flex-direction:column;gap:8px}
+.end .card b{font-size:26px}
+.end .card span{font-size:20px;color:var(--ink2)}
+.end .count{margin:18px 0 0;font-size:16px;color:var(--faint)}
+.btn-ok{margin-top:6px;height:56px;padding:0 34px;border-radius:16px;border:2px solid #D5D2CB;background:#fff;font-size:19px;font-weight:600}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(31,35,40,.55);padding:24px}
+#modal.on{display:flex}
+.dlg{width:min(460px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:32px 34px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.dlg.wide{width:min(820px,100%);align-items:stretch;text-align:left}
+.dlg>*{flex-shrink:0}
+.dlg h2{margin:0;font-size:27px;font-weight:700}
+.dlg p{margin:0;font-size:17px;color:var(--ink2);line-height:1.5}
+.dlg .ico{width:72px;height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center}
+.dlg .row{display:flex;gap:12px;margin-top:8px;width:100%}
+.dlg .row>*{flex:1}
+.b-big{height:64px;border-radius:16px;font-size:20px;font-weight:700;border:none}
+.b-sec{height:64px;border-radius:16px;font-size:20px;font-weight:600;border:2px solid #D5D2CB;background:#fff;color:var(--ink2)}
+.b-orange{background:var(--orange);color:#fff}
+.b-dark{background:#262626;color:#fff}
+.b-blue{background:var(--blue);color:#fff}
+.b-red{background:#B42318;color:#fff}
+
+/* ---------- rotate overlay ---------- */
+#rotate{display:none}
+@media (orientation:portrait){
+  body.student #rotate{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:40px}
+  #rotate b{font-size:30px}
+  #rotate span{font-size:19px;color:var(--ink2)}
+}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:#1F2328;color:#fff;padding:14px 22px;border-radius:14px;font-size:16px;max-width:80%;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#toast.err{background:#B42318}
+
+/* ---------- PIN ---------- */
+.pin-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.pin{width:420px;max-width:100%;background:#fff;border-radius:28px;padding:30px 40px 24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.pin h1{margin:0;font-size:25px;font-weight:700;text-align:center}
+.pin .msg{margin:-6px 0 0;min-height:22px;font-size:15px;color:#B42318;text-align:center}
+.pin .msg.info{color:var(--muted)}
+.dots{display:flex;gap:18px}
+.dots i{width:18px;height:18px;border-radius:9px;border:2px solid #9AA3AD}
+.dots i.f{background:var(--blue);border-color:var(--blue)}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.keys button{height:64px;border-radius:16px;border:none;background:#F1F3F6;font-size:26px;font-weight:600}
+.keys button:active{background:#DDE2E8}
+.keys button.del{background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.lnk{height:46px;padding:0 18px;border:none;background:transparent;color:var(--muted);font-size:17px}
+
+/* ---------- admin ---------- */
+.a-head{flex:none;height:72px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--aline)}
+.a-head nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:44px;padding:0 18px;border-radius:10px;border:none;background:transparent;color:var(--ink2);font-size:16px;font-weight:500}
+.tab.on{background:var(--blue);color:#fff;font-weight:600}
+.pill{height:44px;padding:0 18px;border-radius:22px;border:2px solid #C9D1DA;background:#fff;color:var(--ink2);font-size:15px;font-weight:600;white-space:nowrap}
+.a-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 32px 28px;display:flex;flex-direction:column;gap:14px}
+.a-main h1{margin:0 0 2px;font-size:28px;font-weight:700}
+.card{background:#fff;border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:20px;font-weight:700}
+.card p{margin:0;font-size:16px;color:var(--ink2);line-height:1.5}
+.stepcard{flex-direction:row;align-items:flex-start;gap:20px}
+.stepcard.center{align-items:center}
+.stepnum{width:40px;height:40px;flex:none;border-radius:20px;background:var(--blue);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.stepnum.off{background:#C9D1DA}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{height:46px;min-width:64px;padding:0 18px;border-radius:12px;border:2px solid #C9D1DA;background:#fff;font-size:17px;font-weight:600}
+.chip.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 20px;border-radius:12px;border:2px solid #C9D1DA;background:#fff;color:var(--ink2);font-size:16px;font-weight:600;white-space:nowrap}
+.btn.sm{height:40px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn.prim{border:none;background:var(--blue);color:#fff}
+.btn.rec{height:72px;padding:0 28px;border:none;border-radius:18px;background:var(--orange);color:#fff;font-size:21px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 var(--orange-d)}
+.btn.rec .dot{width:16px;height:16px;border-radius:8px;background:#fff}
+.btn.danger{border-color:#F1B4AE;color:#B42318}
+.btn:disabled,.btn.rec:disabled{opacity:.45;box-shadow:none}
+.live{border:2px solid var(--orange-b);background:var(--orange-l)}
+.live .dotlive{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--orange);margin-right:8px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.warn{background:#FFF8E1;border:2px solid #E6C850;border-radius:12px;padding:10px 14px;font-size:15px;color:#5C4A00}
+.note{font-size:14px;color:var(--muted)}
+.rowx{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spacer{flex:1}
+table.res{width:100%;border-collapse:collapse;font-size:15px}
+table.res th{background:#F6F8FA;color:var(--muted);text-align:left;font-weight:600;padding:11px 10px;position:sticky;top:0}
+table.res th:first-child,table.res td:first-child{padding-left:18px}
+table.res td{border-top:1px solid #EDEFF2;padding:0 10px;height:46px;font-variant-numeric:tabular-nums}
+table.res td.nm{font-weight:600}
+table.res td.cd{font-weight:700;color:var(--blue)}
+.tag{display:inline-block;padding:4px 12px;border-radius:12px;font-weight:600;font-size:14px}
+.tag.todo{background:var(--orange-l);color:var(--orange-d)}
+.tag.live{background:var(--blue-l);color:var(--blue);border:none}
+.tag.help{background:#FDECEA;color:#B42318}
+.tablebox{background:#fff;border-radius:16px;overflow:auto}
+.dots3{width:44px;height:40px;border:none;background:transparent;color:var(--muted);font-size:20px;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+label.f input,label.f textarea,label.f select,.inp{height:46px;border-radius:10px;border:2px solid #D5DBE2;padding:0 12px;font-size:16px;color:var(--ink);background:#fff;width:100%}
+label.f textarea{height:auto;padding:10px 12px;line-height:1.5;resize:vertical;font-size:15px}
+.inp:focus,label.f input:focus,label.f textarea:focus{outline:none;border-color:var(--blue)}
+.classrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#F6F8FA}
+.classrow b{font-size:17px}
+.mini-topic{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#F6F8FA}
+.mini-topic .tt{background:var(--topic);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.mini-topic .mt{flex:1;min-width:0;font-size:15px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:2px solid #C9D1DA;background:#fff;font-size:22px}
+.stepper output{min-width:86px;text-align:center;font-size:18px;font-weight:700}
+.ed-step{display:grid;grid-template-columns:150px minmax(0,1fr) 110px auto;gap:8px;align-items:center}
+.ed-step select{height:46px;border-radius:10px;border:2px solid #D5DBE2;padding:0 8px;font-size:15px;background:#fff}
+.ed-step .ic{display:flex;gap:4px}
+.ed-step .ic button{width:40px;height:44px;border-radius:10px;border:2px solid #D5DBE2;background:#fff;font-size:16px}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.preview-steps{display:flex;flex-direction:column;gap:4px}
+.preview-steps div{display:block;font-size:14px;padding:6px 8px;border-radius:8px;background:#F6F8FA}
+.err-list{color:#B42318;font-size:14px;margin:0;padding-left:18px}
+pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white-space:pre-wrap;margin:0;max-height:220px;overflow:auto;user-select:text;-webkit-user-select:text}
+</style>
+</head>
+<body class="student">
+<div id="app"></div>
+<div id="modal" role="presentation"></div>
+<div id="rotate" aria-live="polite"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#3D444D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01"/></svg><b>Tourne l'iPad</b><span>Cet écran s'utilise à l'horizontale.</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="f-students" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<input type="file" id="f-backup" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* =========================================================
+   Test oral au pupitre — application autonome (un seul fichier)
+   Données : stockées uniquement sur cet appareil (localStorage)
+   ========================================================= */
+const APP_VERSION = '1.1';
+const KEY = 'pupitre-v1';
+const NTFY_URL = 'https://ntfy.sh/';
+const PALETTE = {
+  grey:['#A6A6A6','#EDEDED','Gris'], blue:['#84BCEB','#D2E8FA','Bleu'], green:['#7FCFAA','#C4EDD9','Vert'],
+  orange:['#F2AA82','#FFDAC6','Orange'], purple:['#AE97DE','#DED3F5','Violet'], yellow:['#E6C850','#FFEFA8','Jaune'],
+  pink:['#EE9AC0','#FBD9E8','Rose'], red:['#E58A8A','#F9D4D4','Rouge']
+};
+const COLOR_ALIASES = {grey:'grey',gray:'grey',gris:'grey',blue:'blue',bleu:'blue',green:'green',vert:'green',orange:'orange',purple:'purple',violet:'purple',mauve:'purple',yellow:'yellow',jaune:'yellow',pink:'pink',rose:'pink',red:'red',rouge:'red'};
+const END_DELAY = 10000;     // retour automatique à la liste (ms)
+const TAP_GUARD = 450;       // anti double-appui après changement d'écran (ms)
+const SHUFFLE_MS = 1400;     // animation du tirage (ms)
+
+const ICON = {
+  help:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+  check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  dice:'<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+  mic:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>',
+  flag:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>',
+  clock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg>',
+  del:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg>',
+  wifi:'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.3-1.7"/><path d="M12 20h.01"/></svg>',
+  bigcheck:'<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+};
+
+/* ---------------- utilitaires ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function token(n){ const c='abcdefghjkmnpqrstuvwxyz23456789'; let s=''; for(let i=0;i<n;i++) s+=c[rnd(c.length)]; return s; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function clean(s){ return String(s ?? '').replace(/\t/g,' ').replace(/\s+/g,' ').trim(); }
+function now(){ return Date.now(); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtOffset(ms){ if(ms == null) return '–'; ms = Math.max(0, ms); const t = Math.floor(ms/1000), h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`; }
+function fmtDur(ms){ if(ms == null) return '–'; const t = Math.max(0, Math.round(ms/1000)); return `${Math.floor(t/60)} min ${pad(t%60)}`; }
+function fmtClock(ts){ const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function fmtHM(ts){ const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDay(ts){ return new Date(ts).toLocaleDateString('fr-CH', {weekday:'long', day:'numeric', month:'long'}); }
+function fmtShortDay(ts){ const d = new Date(ts); const wd = d.toLocaleDateString('fr-CH', {weekday:'long'}); return `${wd.charAt(0).toUpperCase()+wd.slice(1)} ${pad(d.getDate())}.${pad(d.getMonth()+1)}`; }
+function fmtTimer(ms){ const t = Math.max(0, Math.floor(ms/1000)); return `${Math.floor(t/60)}:${pad(t%60)}`; }
+function helpLabel(arr){ const m = new Map(); for(const t of arr){ const k = fmtHM(t); m.set(k, (m.get(k) || 0) + 1); } return [...m].map(([k, n]) => n > 1 ? `${k} (×${n})` : k).join(', '); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------------- état ---------------- */
+function defaultState(){
+  return { v:1, settings:{ pinHash:null, email:'', ntfyTopic:'pupitre-'+token(14), timerMin:3 },
+    classes:[], sessions:[], passages:[], activeSessionId:null, flow:{screen:'list'}, outbox:[],
+    pinFails:0, pinLockUntil:0 };
+}
+let S;
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e) {}
+  if(!raw){ S = defaultState(); return; }
+  try { S = migrate(JSON.parse(raw)); }
+  catch(e){
+    try { localStorage.setItem(KEY + '-illisible-' + now(), raw); } catch(_) {}
+    S = defaultState();
+  }
+}
+function migrate(s){
+  const d = defaultState();
+  if(!s || typeof s !== 'object') return d;
+  s.settings = Object.assign(d.settings, s.settings || {});
+  for(const k of ['classes','sessions','passages','outbox']) if(!Array.isArray(s[k])) s[k] = [];
+  if(!s.flow || !s.flow.screen) s.flow = {screen:'list'};
+  if(typeof s.pinFails !== 'number') s.pinFails = 0;
+  if(typeof s.pinLockUntil !== 'number') s.pinLockUntil = 0;
+  for(const c of s.classes){ if(!Array.isArray(c.students)) c.students = []; if(!Array.isArray(c.topics)) c.topics = []; if(!c.testId) c.testId = 't' + uid(); if(!Array.isArray(c.archives)) c.archives = []; }
+  const cur = id => (s.classes.find(c => c.id === id) || {}).testId;
+  for(const x of s.sessions){ if(!Array.isArray(x.helps)) x.helps = []; if(!x.testId) x.testId = cur(x.classId); }
+  for(const p of s.passages){ if(!Array.isArray(p.helps)) p.helps = []; if(!p.testId) p.testId = cur(p.classId); }
+  if(s.activeSessionId && !s.sessions.find(x => x.id === s.activeSessionId && !x.endedAt)) s.activeSessionId = null;
+  return s;
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){ toast("Attention : les données n'ont pas pu être enregistrées sur l'iPad.", true); return false; }
+}
+const getClass = id => S.classes.find(c => c.id === id);
+const getSession = id => S.sessions.find(x => x.id === id);
+const getPassage = id => S.passages.find(p => p.id === id);
+const activeSession = () => S.activeSessionId ? S.sessions.find(x => x.id === S.activeSessionId && !x.endedAt) || null : null;
+// passages et séances d'un test (par défaut : le test en cours de la classe)
+const curTest = classId => (getClass(classId) || {}).testId;
+const passagesOf = (classId, testId = curTest(classId)) => S.passages.filter(p => p.classId === classId && p.testId === testId);
+function testUnit(cl, testId){ if(!cl) return ''; if(testId === cl.testId) return cl.unit || ''; const a = cl.archives.find(x => x.testId === testId); return a ? a.unit || '' : ''; }
+function testName(cl, testId){ const u = testUnit(cl, testId); if(u) return u; const ss = sessionsOf(cl.id, testId); return ss.length ? `Test du ${fmtShortDay(ss[0].startedAt)}` : 'Test sans titre'; }
+const studentName = (cl, sid) => (cl && cl.students.find(s => s.id === sid) || {}).name || '(élève supprimé)';
+function topicsValid(cl){ return cl && cl.topics.length === 2 && cl.topics.every(t => t.title && t.steps && t.steps.length); }
+function sessionsOf(classId, testId = curTest(classId)){ return S.sessions.filter(x => x.classId === classId && x.testId === testId).sort((a,b) => a.startedAt - b.startedAt); }
+function sessionLabel(sess){
+  const cl = getClass(sess.classId); const name = cl ? cl.name : '?';
+  const sameDay = S.sessions.filter(x => x.classId === sess.classId && new Date(x.startedAt).toDateString() === new Date(sess.startedAt).toDateString());
+  return `${name} – ${fmtDay(sess.startedAt)}` + (sameDay.length > 1 ? ` (${fmtHM(sess.startedAt)})` : '');
+}
+function audioRange(p){
+  const sess = getSession(p.sessionId); if(!sess || p.startAt == null) return null;
+  return { a: fmtOffset(p.startAt - sess.startedAt), b: p.endAt != null ? fmtOffset(p.endAt - sess.startedAt) : null };
+}
+function colorOf(c){
+  if(PALETTE[c]) return PALETTE[c];
+  if(/^#[0-9a-f]{6}$/i.test(c||'')){ return [c, mixWhite(c, .62)]; }
+  return PALETTE.grey;
+}
+function mixWhite(hex, k){ const n = parseInt(hex.slice(1),16); const r = n>>16, g = n>>8&255, b = n&255; const m = x => Math.round(x + (255-x)*k); return '#' + [m(r),m(g),m(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+
+/* ---------------- tirage et code ---------------- */
+function drawTopic(classId){
+  const ps = passagesOf(classId); const n1 = ps.filter(p => p.topic === 1).length, n2 = ps.filter(p => p.topic === 2).length;
+  if(n1 - n2 >= 2) return 2;
+  if(n2 - n1 >= 2) return 1;
+  return rnd(2) + 1;
+}
+function codePool(){
+  // nombres faciles à distinguer à l'oral : pas de 10-19 ni de dizaines rondes (thirteen/thirty, treize/seize…)
+  const a = []; for(let n = 21; n <= 99; n++) if(n % 10 !== 0) a.push(n); return a;
+}
+function newCode(classId){
+  const used = new Set(passagesOf(classId).map(p => p.code));
+  let pool = codePool().filter(n => !used.has(n));
+  if(!pool.length){ pool = []; for(let n = 121; n <= 999; n++) if(n % 10 !== 0 && Math.floor(n/10) % 10 !== 1 && !used.has(n)) pool.push(n); }
+  return pool[rnd(pool.length)];
+}
+function fill(text, ctx){ return String(text).replace(/\{code\}/gi, ctx.code ?? '').replace(/\{class\}|\{classe\}/gi, ctx.cls ?? '').replace(/\{name\}|\{nom\}/gi, ctx.name ?? ''); }
+
+/* ---------------- envoi des notifications (ntfy) ---------------- */
+async function ntfyPost(msg, timeoutMs = 8000){
+  const topic = (S.settings.ntfyTopic || '').trim();
+  if(!topic) throw new Error('no-topic');
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    // corps JSON sans en-tête Content-Type : requête « simple », sans pré-vérification CORS
+    const r = await fetch(NTFY_URL, { method:'POST', body: JSON.stringify(Object.assign({topic}, msg)), signal: ctl.signal, cache:'no-store' });
+    if(!r.ok){ const e = new Error('http-' + r.status); e.status = r.status; throw e; }
+  } finally { clearTimeout(t); }
+}
+function splitMessage(text, max = 3600){
+  const enc = new TextEncoder(); if(enc.encode(text).length <= max) return [text];
+  const parts = []; let cur = '';
+  for(const line of text.split('\n')){
+    const cand = cur ? cur + '\n' + line : line;
+    if(enc.encode(cand).length > max && cur){ parts.push(cur); cur = line; } else cur = cand;
+  }
+  if(cur) parts.push(cur); return parts;
+}
+function enqueue(kind, msg){
+  if(!(S.settings.ntfyTopic || '').trim()) return;
+  if(kind === 'mail'){
+    if(!(S.settings.email || '').trim()) { toast("Aucune adresse mail dans les réglages : le récapitulatif n'a pas été envoyé par mail.", true); return; }
+    const parts = splitMessage(msg.message);
+    parts.forEach((m, i) => S.outbox.push({ id: uid(), kind, tries:0, createdAt: now(),
+      msg: Object.assign({}, msg, { message: m, title: parts.length > 1 ? `${msg.title} (${i+1}/${parts.length})` : msg.title, email: S.settings.email.trim() }) }));
+  } else S.outbox.push({ id: uid(), kind, tries:0, createdAt: now(), msg });
+  save(); flushOutbox();
+}
+let flushing = false;
+async function flushOutbox(){
+  if(flushing || !S.outbox.length) return;
+  flushing = true;
+  try {
+    while(S.outbox.length){
+      const item = S.outbox[0];
+      try { await ntfyPost(item.msg); S.outbox.shift(); save(); }
+      catch(e){
+        item.tries++; item.lastError = String(e.message || e);
+        if(e.status && e.status >= 400 && e.status < 500 && e.status !== 429 && e.status !== 408) { S.outbox.shift(); }
+        save(); break;
+      }
+    }
+  } finally { flushing = false; if(ui.mode === 'admin' && ui.tab === 'reglages' && !ui.edit) render(); }
+}
+setInterval(flushOutbox, 20000);
+window.addEventListener('online', flushOutbox);
+
+/* ---------------- interface : état local ---------------- */
+const ui = { mode:'student', tab:'seance', startClassId:null, resClassId:null, edit:null, pinBuf:'', pinPurpose:'enter', pinFirst:null, pinMsg:'', pinMsgInfo:false };
+let guardUntil = 0;
+let timers = [];
+function clearTimers(){ timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
+
+/* ---------------- rendu général ---------------- */
+function render(){
+  clearTimers();
+  const app = $('#app');
+  const scrollEl = $('.a-main'); const keepScroll = scrollEl ? scrollEl.scrollTop : 0; const prevKey = render._key;
+  let html;
+  if(!S.settings.pinHash && ui.mode !== 'pin'){ ui.mode = 'pin'; ui.pinPurpose = 'setup1'; ui.pinBuf = ''; }
+  if(ui.mode === 'pin'){ document.body.className = 'admin'; html = viewPin(); }
+  else if(ui.mode === 'admin'){ document.body.className = 'admin'; html = viewAdmin(); }
+  else { document.body.className = 'student'; html = viewStudent(); }
+  app.innerHTML = html;
+  const key = ui.mode + '|' + ui.tab + '|' + (ui.edit ? ui.edit.view : '');
+  render._key = key;
+  if(key === prevKey){ const el = $('.a-main'); if(el) el.scrollTop = keepScroll; }
+  afterRender();
+}
+function afterRender(){
+  if(ui.mode === 'student'){
+    const f = S.flow;
+    if(f.screen === 'topic' && f.revealAt && now() < f.revealAt){
+      const card = $('.shuffle-card span'); let k = 0;
+      timers.push(setInterval(() => { if(card) card.textContent = (k++ % 2) + 1; }, 110));
+      timers.push(setTimeout(render, f.revealAt - now() + 20));
+    }
+    if(f.screen === 'speaking') { tickTimer(); timers.push(setInterval(tickTimer, 250)); }
+    if(f.screen === 'end'){
+      const tick = () => { const left = Math.ceil((f.until - now())/1000); const el = $('#endcount'); if(left <= 0){ backToList(); return; } if(el) el.textContent = `Retour à la liste des noms dans ${left} s`; };
+      tick(); timers.push(setInterval(tick, 300));
+    }
+    keepAwake(true);
+  } else keepAwake(false);
+}
+function tickTimer(){
+  const p = getPassage(S.flow.passageId); if(!p || p.startAt == null) return;
+  const el = now() - p.startAt, total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
+  const t = $('#tm'), b = $('#tmbar');
+  if(t) t.textContent = `${fmtTimer(el)} / ${fmtTimer(total)}`;
+  if(b) b.style.width = Math.min(100, el / total * 100) + '%';
+}
+
+/* ---------------- vues élève ---------------- */
+function sHeader(label, help = true){
+  return `<header class="s-head"><div class="s-brand"><span class="badge-test" data-longpress="1">TEST ORAL</span><span class="s-title">${esc(label)}</span></div>${help ? `<button type="button" class="btn-help" data-action="help-ask">${ICON.help}Besoin d'aide</button>` : ''}</header>`;
+}
+function viewStudent(){
+  const sess = activeSession();
+  let f = S.flow;
+  // cohérence : un flux qui pointe vers un passage disparu revient à la liste
+  if(f.screen !== 'list' && f.screen !== 'hello' && !getPassage(f.passageId)) { f = S.flow = {screen:'list'}; save(); }
+  if(f.screen === 'hello' && (!sess || !getClass(sess.classId) || !getClass(sess.classId).students.find(s => s.id === f.studentId))) { f = S.flow = {screen:'list'}; save(); }
+  if(f.screen === 'list') return viewList(sess);
+  if(f.screen === 'hello') return viewHello(sess, f);
+  const p = getPassage(f.passageId), cl = getClass(p.classId);
+  if(!cl){ S.flow = {screen:'list'}; save(); return viewList(sess); }
+  if(f.screen === 'topic' && f.revealAt && now() < f.revealAt) return viewShuffle(cl, p);
+  if(f.screen === 'topic' || f.screen === 'speaking') return viewTopic(cl, p, f.screen === 'speaking');
+  if(f.screen === 'end') return viewEnd(cl, p);
+  S.flow = {screen:'list'}; save(); return viewList(sess);
+}
+function viewList(sess){
+  if(!sess || !getClass(sess.classId)){
+    return `<div class="screen">${sHeader('', false)}<main class="s-empty"><h1>Aucune séance en cours</h1><p>L'enseignant doit d'abord démarrer une séance.</p></main>${sFoot('')}</div>`;
+  }
+  const cl = getClass(sess.classId);
+  const done = new Set(passagesOf(cl.id).map(p => p.studentId));
+  const nDone = cl.students.filter(s => done.has(s.id)).length;
+  const names = cl.students.map(st => done.has(st.id)
+    ? `<button type="button" class="name done${st.name.length > 26 ? ' long' : ''}" disabled aria-label="${esc(st.name)}, déjà passé"><span>${esc(st.name)}</span>${ICON.check}</button>`
+    : `<button type="button" class="name${st.name.length > 26 ? ' long' : ''}" data-action="pick" data-id="${esc(st.id)}"><span>${esc(st.name)}</span></button>`).join('');
+  const all = nDone === cl.students.length;
+  return `<div class="screen">${sHeader(`${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
+  <main class="s-main">
+    <div class="s-titlerow"><h1>Touche ton nom</h1><p>Les noms grisés sont déjà passés.</p></div>
+    ${all ? `<div class="allDone">Tout le monde est passé. Merci !</div>` : ''}
+    <div class="names">${names}</div>
+  </main>${sFoot(`Séance du ${fmtDay(sess.startedAt)} · ${nDone} / ${cl.students.length} passés`)}</div>`;
+}
+function sFoot(txt){
+  return `<footer class="s-foot"><button type="button" class="btn-lock" data-action="open-admin" aria-label="Espace enseignant">${ICON.lock}Enseignant</button><span>${esc(txt)}</span></footer>`;
+}
+function viewHello(sess, f){
+  const cl = getClass(sess.classId); const st = cl.students.find(s => s.id === f.studentId);
+  return `<div class="screen">${sHeader(`${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
+  <main class="hello">
+    <p class="hi">Bonjour</p>
+    <h1>${esc(st.name)}</h1>
+    <p class="lead">Quand tu veux, touche le bouton pour tirer ton sujet au sort.</p>
+    <button type="button" class="btn-draw" data-action="draw">${ICON.dice}Tirer mon sujet</button>
+    <button type="button" class="btn-back" data-action="notme">${ICON.back}Ce n'est pas moi</button>
+  </main></div>`;
+}
+function viewShuffle(cl, p){
+  return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`, false)}
+  <main class="shuffle"><p>Tirage au sort…</p><div class="shuffle-card" aria-hidden="true"><b>TOPIC</b><span>1</span></div></main></div>`;
+}
+function viewTopic(cl, p, speaking){
+  const t = cl.topics[p.topic - 1] || {title:'?', question:'', steps:[]};
+  const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId) };
+  const steps = t.steps.map((s, i) => { const [b, l] = colorOf(s.color); return `<li class="step"><span class="step-n" style="background:${l};border-left-color:${b}">${i+1}</span><span class="step-t"><span>${rich(fill(s.text, ctx))}</span></span><span class="step-b" style="background:${s.badge ? l : '#fff'}">${esc(fill(s.badge || '', ctx))}</span></li>`; }).join('');
+  const total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
+  const bottom = speaking
+    ? `<div class="timer" aria-hidden="true">${ICON.clock}<span id="tm">0:00 / ${fmtTimer(total)}</span><span class="bar"><i id="tmbar"></i></span></div>
+       <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
+    : `<p>Commence par ton code et ton nom.</p><button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
+  return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`)}
+  <main class="t-main">
+    <div class="t-row">
+      <div class="t-num"><b>TOPIC</b><span>${p.topic}</span></div>
+      <div class="t-title" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}</div>
+      <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
+    </div>
+    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes, puis touche <strong>Je commence</strong> au moment où tu commences à parler.'}</p>
+    <ol class="steps" lang="en">${steps}</ol>
+    <div class="t-bottom">${bottom}</div>
+  </main></div>`;
+}
+function viewEnd(cl, p){
+  return `<div class="screen">${sHeader(`${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''), false)}
+  <main class="end">
+    <span class="big-check">${ICON.bigcheck}</span>
+    <h1>Merci ${esc(studentName(cl, p.studentId))} !</h1>
+    <p class="sub">Ton passage est terminé.</p>
+    <div class="card"><b>Retourne en classe</b><span>et envoie l'élève suivant.</span></div>
+    <p class="count" id="endcount">Retour à la liste des noms dans 10 s</p>
+    <button type="button" class="btn-ok" data-action="end-ok">OK</button>
+  </main></div>`;
+}
+
+/* ---------------- actions élève ---------------- */
+function guardStudent(){ return ui.mode === 'student' && now() < guardUntil; }
+function go(flow){ S.flow = flow; save(); guardUntil = now() + TAP_GUARD; render(); }
+function backToList(){ if(S.flow.screen === 'end') go({screen:'list'}); }
+
+const actions = {};
+actions.pick = el => {
+  if(S.flow.screen !== 'list') return;
+  const sess = activeSession(); if(!sess) return render();
+  const cl = getClass(sess.classId); const id = el.dataset.id;
+  if(!cl.students.find(s => s.id === id) || passagesOf(cl.id).some(p => p.studentId === id)) return render();
+  go({screen:'hello', studentId:id});
+};
+actions.notme = () => { if(S.flow.screen === 'hello') go({screen:'list'}); };
+actions.draw = () => {
+  const f = S.flow; if(f.screen !== 'hello') return;
+  const sess = activeSession(); if(!sess) return go({screen:'list'});
+  const cl = getClass(sess.classId);
+  if(passagesOf(cl.id).some(p => p.studentId === f.studentId)) return go({screen:'list'});
+  const p = { id: uid(), classId: cl.id, testId: sess.testId || cl.testId, studentId: f.studentId, sessionId: sess.id, code: newCode(cl.id), topic: drawTopic(cl.id), drawnAt: now(), startAt:null, endAt:null, helps:[] };
+  S.passages.push(p);
+  go({screen:'topic', passageId:p.id, revealAt: now() + SHUFFLE_MS});
+};
+actions.start = () => {
+  const f = S.flow; if(f.screen !== 'topic' || (f.revealAt && now() < f.revealAt)) return;
+  const p = getPassage(f.passageId); if(!p) return go({screen:'list'});
+  if(p.startAt == null) p.startAt = now();
+  go({screen:'speaking', passageId:p.id});
+};
+actions['finish-ask'] = () => {
+  if(S.flow.screen !== 'speaking') return;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Fin du passage">
+    <h2>Tu as vraiment terminé ?</h2>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Non, je continue</button><button type="button" class="b-big b-dark" data-action="finish">Oui, j'ai terminé</button></div></div>`);
+};
+actions.finish = () => {
+  closeModal();
+  const f = S.flow; if(f.screen !== 'speaking') return;
+  const p = getPassage(f.passageId); if(!p) return go({screen:'list'});
+  if(p.endAt == null) p.endAt = now();
+  const cl = getClass(p.classId); const r = audioRange(p);
+  enqueue('push', { title: `${cl.name} : ${studentName(cl, p.studentId)} a terminé`, message: `Code ${p.code} · Topic ${p.topic} · audio ${r.a} → ${r.b} (${fmtDur(p.endAt - p.startAt)})`, priority: 2, tags: ['white_check_mark'] });
+  go({screen:'end', passageId:p.id, until: now() + END_DELAY});
+};
+actions['end-ok'] = () => backToList();
+
+actions['help-ask'] = () => {
+  if(ui.mode !== 'student') return;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Appeler l'enseignant">
+    <span class="ico" style="background:var(--orange-l);color:var(--orange-d)">${ICON.help.replace('width="22" height="22"','width="38" height="38"')}</span>
+    <h2>Appeler l'enseignant ?</h2>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Non</button><button type="button" class="b-big b-orange" data-action="help-send" style="flex:1.4">Oui, appeler</button></div></div>`);
+};
+let helpBusy = false;
+actions['help-send'] = async () => {
+  if(helpBusy) return; helpBusy = true;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Envoi"><h2>Envoi en cours…</h2></div>`);
+  const sess = activeSession(); const f = S.flow;
+  const p = f.passageId ? getPassage(f.passageId) : null;
+  const cl = p ? getClass(p.classId) : sess ? getClass(sess.classId) : null;
+  const who = p ? studentName(cl, p.studentId) : f.screen === 'hello' && cl ? studentName(cl, f.studentId) : 'Un élève';
+  const t = now();
+  if(p) p.helps.push(t); else if(sess) sess.helps.push({at:t, studentId: f.studentId || null});
+  save();
+  let ok = false;
+  try { await ntfyPost({ title: 'Aide au pupitre', message: `${who}${cl ? ' (' + cl.name + ')' : ''} a besoin d'aide.`, priority: 5, tags: ['sos'] }, 7000); ok = true; } catch(e) { ok = false; }
+  helpBusy = false;
+  if(ok) modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Enseignant prévenu">
+      <span class="ico" style="background:var(--green-l);color:var(--green)">${ICON.bigcheck.replace(/64/g,'38')}</span>
+      <h2>L'enseignant arrive</h2><p>Reste au pupitre et attends-le.</p>
+      <div class="row"><button type="button" class="b-sec" data-action="modal-close">Fermer</button></div></div>`);
+  else modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Pas de réseau">
+      <span class="ico" style="background:#FDECEA;color:#B42318">${ICON.wifi}</span>
+      <h2>Le message n'est pas parti</h2><p>Va frapper à la porte de la classe pour appeler l'enseignant.</p>
+      <div class="row"><button type="button" class="b-sec" data-action="modal-close">Fermer</button></div></div>`);
+};
+
+/* ---------------- modale, toast ---------------- */
+let modalGuardUntil = 0;
+function modal(html){ const m = $('#modal'); m.innerHTML = html; m.classList.add('on'); modalGuardUntil = now() + 300; }
+function closeModal(){ const m = $('#modal'); m.classList.remove('on'); m.innerHTML = ''; }
+actions['modal-close'] = () => closeModal();
+let toastT;
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 6000 : 3500); }
+
+/* ---------------- code enseignant ---------------- */
+async function hashPin(pin){
+  const data = new TextEncoder().encode('pupitre|' + pin);
+  if(crypto.subtle){ const h = await crypto.subtle.digest('SHA-256', data); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2,'0')).join(''); }
+  let h = 2166136261; for(const b of data){ h ^= b; h = Math.imul(h, 16777619) >>> 0; } return 'f' + h.toString(16);
+}
+function viewPin(){
+  const p = ui.pinPurpose;
+  const title = {enter:'Espace enseignant', setup1:'Choisis ton code enseignant', setup2:'Confirme ton code', change1:'Nouveau code enseignant', change2:'Confirme le nouveau code'}[p];
+  const sub = p === 'setup1' ? 'Quatre chiffres. Il protège les réglages et les résultats.' : '';
+  const locked = p === 'enter' && now() < S.pinLockUntil;
+  if(locked){ timers.push(setTimeout(render, S.pinLockUntil - now() + 50)); }
+  const dots = [0,1,2,3].map(i => `<i class="${i < ui.pinBuf.length ? 'f' : ''}"></i>`).join('');
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','del'].map(k => k === '' ? '<span></span>' : k === 'del'
+    ? `<button type="button" class="del" data-action="pin-del" aria-label="Effacer">${ICON.del}</button>`
+    : `<button type="button" data-action="pin-key" data-k="${k}" ${locked ? 'disabled' : ''}>${k}</button>`).join('');
+  const msg = locked ? `Trop d'essais. Réessaie dans ${Math.ceil((S.pinLockUntil - now())/1000)} s.` : ui.pinMsg;
+  return `<div class="screen"><div class="pin-wrap"><div class="pin" id="pinbox">
+    <h1>${title}</h1>${sub ? `<p class="msg info">${sub}</p>` : ''}
+    <div class="dots" role="img" aria-label="${ui.pinBuf.length} chiffres saisis sur 4">${dots}</div>
+    <p class="msg ${ui.pinMsgInfo ? 'info' : ''}">${esc(msg)}</p>
+    <div class="keys">${keys}</div>
+    ${p === 'setup1' || p === 'setup2' ? (p === 'setup2' ? `<button type="button" class="lnk" data-action="pin-restart">Recommencer</button>` : '') : `<button type="button" class="lnk" data-action="pin-cancel">Annuler</button>`}
+  </div></div></div>`;
+}
+function openPin(purpose){ ui.mode = 'pin'; ui.pinPurpose = purpose; ui.pinBuf = ''; ui.pinMsg = ''; ui.pinMsgInfo = false; closeModal(); render(); }
+actions['open-admin'] = () => openPin('enter');
+actions['pin-cancel'] = () => { if(ui.pinPurpose === 'enter') { ui.mode = 'student'; } else { ui.mode = 'admin'; } ui.pinBuf = ''; render(); };
+actions['pin-restart'] = () => { ui.pinPurpose = 'setup1'; ui.pinBuf = ''; ui.pinMsg = ''; render(); };
+actions['pin-del'] = () => { ui.pinBuf = ui.pinBuf.slice(0, -1); ui.pinMsg = ''; render(); };
+let pinBusy = false;
+actions['pin-key'] = async el => {
+  if(pinBusy || ui.pinBuf.length >= 4) return;
+  if(ui.pinPurpose === 'enter' && now() < S.pinLockUntil) return render();
+  ui.pinBuf += el.dataset.k; ui.pinMsg = '';
+  render();
+  if(ui.pinBuf.length < 4) return;
+  pinBusy = true;
+  try {
+    const pin = ui.pinBuf, p = ui.pinPurpose;
+    if(p === 'enter'){
+      if(await hashPin(pin) === S.settings.pinHash){ S.pinFails = 0; save(); ui.mode = 'admin'; ui.edit = null; ui.pinBuf = ''; render(); flushOutbox(); }
+      else {
+        S.pinFails++; if(S.pinFails >= 5) S.pinLockUntil = now() + (S.pinFails === 5 ? 30000 : 60000); save();
+        ui.pinBuf = ''; ui.pinMsg = 'Code incorrect.'; render(); const b = $('#pinbox'); if(b) b.classList.add('shake');
+      }
+    } else if(p === 'setup1' || p === 'change1'){ ui.pinFirst = pin; ui.pinBuf = ''; ui.pinPurpose = p === 'setup1' ? 'setup2' : 'change2'; render(); }
+    else if(p === 'setup2' || p === 'change2'){
+      if(pin === ui.pinFirst){ S.settings.pinHash = await hashPin(pin); S.pinFails = 0; save(); ui.pinFirst = null; ui.pinBuf = ''; ui.mode = 'admin'; ui.tab = p === 'setup2' ? 'reglages' : ui.tab; render(); toast(p === 'setup2' ? 'Code enregistré. Commence par créer une classe.' : 'Nouveau code enregistré.'); }
+      else { ui.pinBuf = ''; ui.pinPurpose = p === 'setup2' ? 'setup1' : 'change1'; ui.pinMsg = 'Les deux codes ne correspondent pas. Recommence.'; render(); const b = $('#pinbox'); if(b) b.classList.add('shake'); }
+    }
+  } finally { pinBusy = false; }
+};
+
+/* ---------------- vues enseignant ---------------- */
+function viewAdmin(){
+  const tab = (id, l) => `<button type="button" class="tab ${ui.tab === id && !ui.edit ? 'on' : ''}" data-action="tab" data-tab="${id}">${l}</button>`;
+  let body;
+  if(ui.edit && ui.edit.view === 'class') body = viewClassEdit();
+  else if(ui.edit && ui.edit.view === 'topics') body = viewTopicEdit();
+  else body = ui.tab === 'classes' ? viewResults() : ui.tab === 'reglages' ? viewSettings() : viewSession();
+  return `<div class="screen"><header class="a-head"><nav aria-label="Espace enseignant">${tab('seance','Séance')}${tab('classes','Classes et résultats')}${tab('reglages','Réglages')}</nav>
+    <button type="button" class="pill" data-action="to-student">Passer en mode élève</button></header>
+    <main class="a-main">${body}</main></div>`;
+}
+actions.tab = el => { if(ui.edit && ui.edit.dirty){ return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); }); } ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); };
+actions['to-student'] = () => {
+  if(ui.edit && ui.edit.dirty) return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; render(); });
+  ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; $('#toast').className = ''; render();
+};
+function confirmBox(title, text, okLabel, okClass, fn){
+  confirmBox.fn = fn;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${text ? `<p>${text}</p>` : ''}
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-big ${okClass}" data-action="confirm-ok">${esc(okLabel)}</button></div></div>`);
+}
+actions['confirm-ok'] = () => { const fn = confirmBox.fn; confirmBox.fn = null; closeModal(); if(fn) fn(); };
+
+/* ---- onglet Séance ---- */
+function flowSummary(){
+  const f = S.flow;
+  if(f.screen === 'list') return '';
+  if(f.screen === 'hello'){ const sess = activeSession(); const cl = sess && getClass(sess.classId); return cl ? `${esc(studentName(cl, f.studentId))} a choisi son nom, sujet pas encore tiré` : ''; }
+  const p = getPassage(f.passageId); if(!p) return ''; const cl = getClass(p.classId);
+  const st = {topic:'sujet affiché, pas encore commencé', speaking:'en train de parler', end:'vient de terminer'}[f.screen] || '';
+  return `${esc(studentName(cl, p.studentId))} · topic ${p.topic} · ${st}`;
+}
+function viewSession(){
+  const sess = activeSession();
+  if(sess){
+    const cl = getClass(sess.classId);
+    const ps = S.passages.filter(p => p.sessionId === sess.id).sort((a,b) => (a.startAt ?? a.drawnAt) - (b.startAt ?? b.drawnAt));
+    const done = new Set(passagesOf(cl.id).map(p => p.studentId));
+    const left = cl.students.filter(s => !done.has(s.id)).length;
+    const fs = flowSummary();
+    const rows = ps.map(p => { const r = audioRange(p); return `<tr><td class="nm">${esc(studentName(cl, p.studentId))}</td><td class="cd">${p.code}</td><td>Topic ${p.topic}</td><td>${r ? `${r.a} → ${r.b ?? '…'}` : 'pas commencé'}</td><td>${p.endAt ? fmtDur(p.endAt - p.startAt) : p.startAt ? '<span class="tag live">En cours</span>' : '<span class="tag live">Sujet tiré</span>'}</td><td>${p.helps.length ? `<span class="tag help">Aide ${helpLabel(p.helps)}</span>` : ''}</td></tr>`; }).join('');
+    return `<h1>Séance en cours</h1>
+    <section class="card live">
+      <p style="font-size:18px;color:var(--ink)"><span class="dotlive"></span><strong>${esc(cl.name)}</strong> · ${fmtDay(sess.startedAt)} · top départ à <strong>${fmtClock(sess.startedAt)}</strong></p>
+      <p>Nom à donner au fichier Dictaphone : <strong>${esc(sessionLabel(sess))}</strong></p>
+      <div class="rowx"><span class="note">Top départ donné en retard ou en avance ? Corrige-le à la seconde près :</span>
+        <div class="stepper"><button type="button" data-action="shift" data-d="-1000" aria-label="Une seconde plus tôt">−</button><output>${fmtClock(sess.startedAt)}</output><button type="button" data-action="shift" data-d="1000" aria-label="Une seconde plus tard">+</button></div></div>
+      <p>${ps.filter(p => p.endAt).length} passage(s) terminé(s) dans cette séance · ${left} élève(s) pas encore passé(s)</p>
+      ${fs ? `<div class="warn">Passage en cours : ${fs}. <button type="button" class="btn sm danger" data-action="cancel-flow" style="margin-left:8px">Annuler ce passage</button></div>` : ''}
+      <div class="rowx"><button type="button" class="btn prim" data-action="to-student" style="height:56px;font-size:17px">Passer en mode élève</button><span class="spacer"></span>
+      <button type="button" class="btn" data-action="end-session" style="height:56px">Terminer la séance et envoyer le mail</button></div>
+    </section>
+    ${ps.length ? `<div class="tablebox"><table class="res"><thead><tr><th>Élève</th><th>Code</th><th>Topic</th><th>Dans l'audio</th><th>Durée</th><th>Remarque</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}`;
+  }
+  const sel = ui.startClassId && getClass(ui.startClassId) ? getClass(ui.startClassId) : null;
+  let reason = '';
+  if(!S.classes.length) reason = 'Crée d’abord une classe dans les réglages.';
+  else if(!sel) reason = 'Choisis une classe.';
+  else if(!sel.students.length) reason = 'Cette classe n’a pas encore d’élèves (Réglages).';
+  else if(!topicsValid(sel)) reason = 'Cette classe n’a pas encore ses deux topics (Réglages).';
+  const chips = S.classes.map(c => `<button type="button" class="chip ${sel && sel.id === c.id ? 'on' : ''}" data-action="start-class" data-id="${esc(c.id)}" aria-pressed="${sel && sel.id === c.id}">${esc(c.name)}</button>`).join('');
+  let info = '';
+  if(sel){ const done = new Set(passagesOf(sel.id).map(p => p.studentId)); const n = sessionsOf(sel.id).length; info = `${esc(sel.name)}${sel.unit ? ' · ' + esc(sel.unit) : ''} · ${n ? (n+1) + 'e séance' : '1re séance'} · ${sel.students.filter(s => !done.has(s.id)).length} élève(s) pas encore passé(s)`; }
+  const fileName = sel ? `${sel.name} – ${fmtDay(now())}` : '';
+  return `<h1>Démarrer une séance</h1>
+  <section class="card stepcard"><span class="stepnum">1</span><div class="grow"><h2>Choisis la classe</h2>
+    <div class="chips">${chips || '<button type="button" class="btn" data-action="tab" data-tab="reglages">Créer une classe</button>'}</div>${info ? `<p class="note">${info}</p>` : ''}</div></section>
+  <section class="card stepcard"><span class="stepnum ${sel ? '' : 'off'}">2</span><div class="grow"><h2>Lance l'enregistrement dans Dictaphone</h2>
+    <p>Appuie sur le bouton rouge, puis reviens ici sans arrêter l'enregistrement.${fileName ? `<br>Nom à donner au fichier ensuite : <strong>${esc(fileName)}</strong>` : ''}</p></div></section>
+  <section class="card stepcard center"><span class="stepnum ${reason ? 'off' : ''}">3</span><div class="grow"><h2>Top départ</h2>
+    <p>Touche ce bouton dès que l'enregistrement tourne : les minutes du tableau seront comptées à partir de ce moment.</p>${reason ? `<p class="note">${reason}</p>` : ''}</div>
+    <button type="button" class="btn rec" data-action="start-session" ${reason ? 'disabled' : ''}><span class="dot"></span>L'enregistrement tourne</button></section>`;
+}
+actions['start-class'] = el => { ui.startClassId = el.dataset.id; render(); };
+actions['start-session'] = () => {
+  if(activeSession()) return render();
+  const cl = getClass(ui.startClassId); if(!cl || !cl.students.length || !topicsValid(cl)) return render();
+  const sess = { id: uid(), classId: cl.id, testId: cl.testId, startedAt: now(), endedAt: null, helps: [] };
+  S.sessions.push(sess); S.activeSessionId = sess.id; S.flow = {screen:'list'}; save();
+  toast(`Séance démarrée : ${sessionLabel(sess)}`); render();
+};
+actions.shift = el => { const s = activeSession(); if(!s) return; s.startedAt += Number(el.dataset.d); save(); render(); };
+actions['cancel-flow'] = () => confirmBox('Annuler ce passage ?', 'L’élève redevient disponible dans la liste des noms. Son tirage est effacé.', 'Annuler le passage', 'b-red', () => {
+  const f = S.flow;
+  if(f.passageId){ const p = getPassage(f.passageId); if(p && p.endAt == null) S.passages = S.passages.filter(x => x.id !== p.id); }
+  S.flow = {screen:'list'}; save(); render(); toast('Passage annulé.');
+});
+actions['end-session'] = () => {
+  const sess = activeSession(); if(!sess) return;
+  const fs = flowSummary(); const inProgress = fs && S.flow.screen !== 'end';
+  confirmBox('Terminer la séance ?', (inProgress ? `<strong>Attention : passage en cours (${fs}).</strong><br>` : '') + 'Le récapitulatif de la séance part par mail. Pense ensuite à arrêter et renommer l’enregistrement Dictaphone.', 'Terminer la séance', 'b-dark', () => {
+    sess.endedAt = now(); S.activeSessionId = null;
+    if(S.flow.passageId){ const p = getPassage(S.flow.passageId); if(p && p.endAt == null && p.startAt == null) S.passages = S.passages.filter(x => x.id !== p.id); }
+    S.flow = {screen:'list'}; save();
+    enqueue('mail', sessionMail(sess)); toast('Séance terminée.'); render();
+  });
+};
+function lineFor(cl, p){
+  const r = audioRange(p);
+  const range = r ? `${r.a} → ${r.b ?? 'pas terminé'}` : 'pas commencé';
+  const dur = p.endAt && p.startAt ? ` (${fmtDur(p.endAt - p.startAt)})` : '';
+  const help = p.helps.length ? ` · aide demandée à ${helpLabel(p.helps)}` : '';
+  return `• ${studentName(cl, p.studentId)} · code ${p.code} · topic ${p.topic} · ${range}${dur}${help}`;
+}
+function sessionMail(sess){
+  const cl = getClass(sess.classId); const unitTxt = testUnit(cl, sess.testId);
+  const ps = S.passages.filter(p => p.sessionId === sess.id).sort((a,b) => (a.startAt ?? a.drawnAt) - (b.startAt ?? b.drawnAt));
+  const done = new Set(passagesOf(cl.id, sess.testId).map(p => p.studentId));
+  const missing = cl.students.filter(s => !done.has(s.id)).map(s => s.name);
+  const lines = [`Séance : ${sessionLabel(sess)}`, ...(unitTxt ? [`Test : ${unitTxt}`] : []), `Fichier audio : ${sessionLabel(sess)} (top départ à ${fmtClock(sess.startedAt)})`, '', `Passages (${ps.length}) :`, ...ps.map(p => lineFor(cl, p))];
+  if(sess.helps.length) lines.push('', `Aide demandée hors passage à ${sess.helps.map(h => fmtHM(h.at)).join(', ')}`);
+  lines.push('', missing.length ? `Pas encore passés (${missing.length}) : ${missing.join(', ')}` : 'Tous les élèves de la classe sont passés.');
+  return { title: `Test oral ${cl.name}${unitTxt ? ' · ' + unitTxt : ''} – séance du ${fmtDay(sess.startedAt)}`, message: lines.join('\n'), tags: ['memo'] };
+}
+function classMail(cl, tid = cl.testId){
+  const unitTxt = testUnit(cl, tid);
+  const lines = [`Classe : ${cl.name}${unitTxt ? ' · ' + unitTxt : ''}`, ''];
+  for(const sess of sessionsOf(cl.id, tid)){
+    const ps = S.passages.filter(p => p.sessionId === sess.id).sort((a,b) => (a.startAt ?? a.drawnAt) - (b.startAt ?? b.drawnAt));
+    lines.push(`Fichier audio : ${sessionLabel(sess)} (top départ à ${fmtClock(sess.startedAt)})`, ...ps.map(p => lineFor(cl, p)), '');
+  }
+  const done = new Set(passagesOf(cl.id, tid).map(p => p.studentId));
+  const missing = cl.students.filter(s => !done.has(s.id)).map(s => s.name);
+  const ps = passagesOf(cl.id, tid);
+  lines.push(`Topic 1 : ${ps.filter(p => p.topic === 1).length} · Topic 2 : ${ps.filter(p => p.topic === 2).length}`);
+  lines.push(missing.length ? `Pas encore passés (${missing.length}) : ${missing.join(', ')}` : 'Tous les élèves sont passés.');
+  return { title: `Test oral ${cl.name}${unitTxt ? ' · ' + unitTxt : ''} – récapitulatif complet`, message: lines.join('\n'), tags: ['clipboard'] };
+}
+
+/* ---- onglet Classes et résultats ---- */
+function viewResults(){
+  if(!S.classes.length) return `<h1>Classes et résultats</h1><section class="card"><p>Aucune classe pour l'instant.</p><div><button type="button" class="btn prim" data-action="new-class">Créer une classe</button></div></section>`;
+  if(!getClass(ui.resClassId)) ui.resClassId = (activeSession() || {}).classId || S.classes[0].id;
+  const cl = getClass(ui.resClassId);
+  const chips = S.classes.map(c => `<button type="button" class="chip ${c.id === cl.id ? 'on' : ''}" data-action="res-class" data-id="${esc(c.id)}" aria-pressed="${c.id === cl.id}">${esc(c.name)}</button>`).join('');
+  const tests = [{id: cl.testId, label: testName(cl, cl.testId), cur: true}, ...cl.archives.slice().reverse().map(a => ({id: a.testId, label: testName(cl, a.testId), cur: false}))];
+  if(!tests.some(t => t.id === ui.resTestId)) ui.resTestId = cl.testId;
+  const tid = ui.resTestId, isCur = tid === cl.testId;
+  const testChips = tests.length > 1 ? `<div class="rowx"><span class="note">Test</span><div class="chips">${tests.map(t => `<button type="button" class="chip ${t.id === tid ? 'on' : ''}" data-action="res-test" data-id="${esc(t.id)}" aria-pressed="${t.id === tid}">${esc(t.label)}${t.cur ? ' (en cours)' : ''}</button>`).join('')}</div></div>` : '';
+  const ps = passagesOf(cl.id, tid); const byStudent = new Map(ps.map(p => [p.studentId, p]));
+  const sess = activeSession(); const live = isCur && sess && sess.classId === cl.id;
+  const nDone = cl.students.filter(s => { const p = byStudent.get(s.id); return p && p.endAt; }).length;
+  const orphan = ps.filter(p => !cl.students.find(s => s.id === p.studentId));
+  const rows = cl.students.map(st => {
+    const p = byStudent.get(st.id);
+    if(!p) return `<tr><td class="nm">${esc(st.name)}</td><td colspan="6"><span class="tag todo">Pas encore passé</span></td><td></td></tr>`;
+    const r = audioRange(p); const se = getSession(p.sessionId);
+    const status = p.endAt ? '' : p.startAt ? '<span class="tag live">En train de parler</span>' : '<span class="tag live">Sujet tiré</span>';
+    return `<tr><td class="nm">${esc(st.name)}</td><td class="cd">${p.code}</td><td>Topic ${p.topic}</td><td>${se ? esc(fmtShortDay(se.startedAt)) + ' ' + fmtHM(se.startedAt) : '?'}</td>
+      <td>${r ? `${r.a} → ${r.b ?? '…'}` : '–'}</td><td>${p.endAt ? fmtDur(p.endAt - p.startAt) : status}</td><td>${p.helps.length ? `<span class="tag help">Aide ${helpLabel(p.helps)}</span>` : ''}</td>
+      <td><button type="button" class="dots3" data-action="row-menu" data-id="${esc(p.id)}" aria-label="Options pour ${esc(st.name)}">···</button></td></tr>`;
+  }).join('');
+  const n1 = ps.filter(p => p.topic === 1).length, n2 = ps.filter(p => p.topic === 2).length;
+  return `<div class="rowx"><span class="note">Classe</span><div class="chips">${chips}</div><span class="spacer"></span>
+    <span style="font-size:15px"><strong>${nDone} / ${cl.students.length}</strong> passés · ${sessionsOf(cl.id, tid).length} séance(s) · topic 1 : ${n1} · topic 2 : ${n2}</span></div>
+  ${testChips}${!isCur ? `<div class="warn">Test archivé : les élèves passent maintenant le test « ${esc(testName(cl, cl.testId))} ».</div>` : ''}
+  ${live ? `<div class="card live" style="flex-direction:row;align-items:center;padding:12px 18px"><span><span class="dotlive"></span><strong>Séance en cours</strong> · ${fmtDay(sess.startedAt)} · top départ à ${fmtClock(sess.startedAt)}</span><span class="spacer"></span><button type="button" class="btn" data-action="tab" data-tab="seance">Voir la séance</button></div>` : ''}
+  <div class="tablebox"><table class="res"><thead><tr><th>Élève</th><th>Code</th><th>Topic</th><th>Séance (fichier audio)</th><th>Dans l'audio</th><th>Durée</th><th>Remarque</th><th><span class="sr">Options</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${orphan.length ? `<p class="note">${orphan.length} passage(s) d'élèves retirés de la liste restent dans l'export.</p>` : ''}
+  <div class="rowx"><span class="spacer"></span><button type="button" class="btn" data-action="export-csv">Exporter (tableur)</button>
+    <button type="button" class="btn prim" data-action="class-mail">Évaluation terminée : envoyer le récapitulatif</button></div>`;
+}
+actions['res-class'] = el => { ui.resClassId = el.dataset.id; ui.resTestId = null; render(); };
+actions['res-test'] = el => { ui.resTestId = el.dataset.id; render(); };
+actions['row-menu'] = el => {
+  const p = getPassage(el.dataset.id); if(!p) return; const cl = getClass(p.classId);
+  rowMenu.id = p.id;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Options"><h2>${esc(studentName(cl, p.studentId))}</h2>
+    <p>Code ${p.code} · topic ${p.topic}</p>
+    <p>Remettre à zéro efface ce passage : l'élève réapparaît dans la liste et pourra repasser (nouveau tirage).</p>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Fermer</button><button type="button" class="b-big b-red" data-action="row-reset">Remettre à zéro</button></div></div>`);
+};
+function rowMenu(){}
+actions['row-reset'] = () => {
+  const p = getPassage(rowMenu.id); closeModal(); if(!p) return;
+  const cl = getClass(p.classId);
+  confirmBox('Vraiment remettre à zéro ?', `Le passage de ${esc(studentName(cl, p.studentId))} sera effacé.`, 'Effacer le passage', 'b-red', () => {
+    S.passages = S.passages.filter(x => x.id !== p.id);
+    if(S.flow.passageId === p.id) S.flow = {screen:'list'};
+    save(); render(); toast('Passage effacé.');
+  });
+};
+actions['class-mail'] = () => {
+  const cl = getClass(ui.resClassId); if(!cl) return; const tid = ui.resTestId || cl.testId;
+  const done = new Set(passagesOf(cl.id, tid).filter(p => p.endAt).map(p => p.studentId)); const missing = cl.students.filter(s => !done.has(s.id)).length;
+  confirmBox('Envoyer le récapitulatif ?', `Toutes les séances de la ${esc(cl.name)} (${esc(testName(cl, tid))}) partent dans un seul mail.` + (missing ? `<br><strong>${missing} élève(s) ne sont pas encore passés.</strong>` : ''), 'Envoyer', 'b-blue', () => { enqueue('mail', classMail(cl, tid)); toast('Récapitulatif ajouté à la file d’envoi.'); render(); });
+};
+function csvCell(v){ v = String(v ?? ''); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+actions['export-csv'] = () => {
+  const cl = getClass(ui.resClassId); if(!cl) return; const tid = ui.resTestId || cl.testId;
+  const head = ['Élève','Code','Topic','Séance (fichier audio)','Top départ','Début dans l\'audio','Fin dans l\'audio','Durée','Heure de début','Aide demandée','Statut'];
+  const byStudent = new Map(passagesOf(cl.id, tid).map(p => [p.studentId, p]));
+  const rows = [head];
+  const all = [...cl.students.map(s => ({s, p: byStudent.get(s.id)})), ...passagesOf(cl.id, tid).filter(p => !cl.students.find(s => s.id === p.studentId)).map(p => ({s:{name:'(élève retiré)'}, p}))];
+  for(const {s, p} of all){
+    if(!p){ rows.push([s.name,'','','','','','','','','','Pas encore passé']); continue; }
+    const se = getSession(p.sessionId); const r = audioRange(p);
+    rows.push([s.name, p.code, p.topic, se ? sessionLabel(se) : '', se ? fmtClock(se.startedAt) : '', r ? r.a : '', r && r.b ? r.b : '', p.endAt && p.startAt ? fmtDur(p.endAt - p.startAt) : '', p.startAt ? fmtClock(p.startAt) : '', helpLabel(p.helps), p.endAt ? 'Terminé' : 'Pas terminé']);
+  }
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+  const tu = testUnit(cl, tid).replace(/[\\/:*?"<>|]/g, '-');
+  deliverFile(`Test oral ${cl.name}${tu ? ' - ' + tu : ''} - récapitulatif.csv`, 'text/csv', csv);
+};
+function deliverFile(name, mime, content){
+  const blob = new Blob([content], {type: mime});
+  try {
+    const file = new File([blob], name, {type: mime});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:name}).catch(e => { if(e && e.name !== 'AbortError') download(blob, name); });
+      return;
+    }
+  } catch(e) {}
+  download(blob, name);
+}
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+
+/* ---- onglet Réglages ---- */
+function viewSettings(){
+  const cls = S.classes.map(c => {
+    const ok = topicsValid(c);
+    return `<div class="classrow"><div class="grow" style="gap:2px"><b>${esc(c.name)}</b><span class="note">${esc(c.unit || 'Unité non renseignée')} · ${c.students.length} élève(s) · ${ok ? 'topics prêts' : '<span style="color:#B42318">topics manquants</span>'}${c.archives.length ? ' · ' + c.archives.length + ' test(s) archivé(s)' : ''}</span></div>
+      <button type="button" class="btn sm" data-action="new-test" data-id="${esc(c.id)}">Nouveau test</button><button type="button" class="btn sm" data-action="edit-class" data-id="${esc(c.id)}">Modifier</button></div>`;
+  }).join('');
+  const st = S.settings; const ob = S.outbox;
+  return `<div class="grid2">
+  <section class="card"><div class="rowx"><h2>Classes</h2><span class="spacer"></span><button type="button" class="btn sm" data-action="new-class">+ Nouvelle classe</button></div>
+    ${cls || '<p>Aucune classe. Crée ta première classe.</p>'}</section>
+  <section class="card"><h2>Réglages généraux</h2>
+    <div class="rowx"><span style="font-size:16px">Durée indicative du chronomètre</span><span class="spacer"></span>
+      <div class="stepper"><button type="button" data-action="timer" data-d="-0.5" aria-label="Diminuer">−</button><output>${String(st.timerMin).replace('.', ',')} min</output><button type="button" data-action="timer" data-d="0.5" aria-label="Augmenter">+</button></div></div>
+    <label class="f">Adresse mail pour les récapitulatifs<input type="email" id="set-email" value="${esc(st.email)}" placeholder="prenom.nom@exemple.ch" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">Canal de notification (à saisir aussi dans l'app ntfy de ton téléphone)<input type="text" id="set-topic" value="${esc(st.ntfyTopic)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <div class="rowx"><button type="button" class="btn sm prim" data-action="save-settings">Enregistrer</button><button type="button" class="btn sm" data-action="test-notif">Envoyer une notification et un mail de test</button></div>
+    <p class="note">${ob.length ? `<strong>${ob.length} envoi(s) en attente</strong> (pas de réseau ?) <button type="button" class="btn sm" data-action="flush">Réessayer</button> <button type="button" class="btn sm danger" data-action="clear-outbox">Abandonner</button>` : 'Aucun envoi en attente.'}</p>
+    <div class="rowx" style="border-top:1px solid #EDEFF2;padding-top:12px"><span style="font-size:16px">Code enseignant</span><span class="spacer"></span><button type="button" class="btn sm" data-action="change-pin">Modifier le code</button></div>
+    <div class="rowx"><span style="font-size:16px">Sauvegarde complète</span><span class="spacer"></span><button type="button" class="btn sm" data-action="backup">Exporter</button><button type="button" class="btn sm" data-action="restore">Importer</button></div>
+    <div class="rowx"><span style="font-size:16px">Tout effacer sur cet iPad</span><span class="spacer"></span><button type="button" class="btn sm danger" data-action="wipe">Effacer…</button></div>
+    <p class="note">Version ${APP_VERSION}. Les données restent sur cet iPad ; seuls les notifications et les mails passent par ntfy.sh.</p>
+  </section></div>`;
+}
+actions.timer = el => { const v = Math.round((Number(S.settings.timerMin) + Number(el.dataset.d)) * 2) / 2; S.settings.timerMin = Math.min(10, Math.max(1, v)); save(); render(); };
+function readSettingsForm(){
+  const e = $('#set-email'), t = $('#set-topic'); if(!e || !t) return true;
+  const email = e.value.trim(), topic = t.value.trim();
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Adresse mail invalide.', true); return false; }
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(topic)){ toast('Canal : lettres, chiffres, - et _ uniquement (sans espace).', true); return false; }
+  S.settings.email = email; S.settings.ntfyTopic = topic; save(); return true;
+}
+actions['save-settings'] = () => { if(readSettingsForm()){ toast('Réglages enregistrés.'); render(); } };
+actions['test-notif'] = async () => {
+  if(!readSettingsForm()) return;
+  toast('Envoi du test…');
+  try { await ntfyPost({ title:'Test du pupitre', message:'La notification fonctionne.', tags:['bell'] }); }
+  catch(e){ toast("La notification n'est pas partie : vérifie le réseau (ou le partage de connexion).", true); return; }
+  if(S.settings.email){
+    try { await ntfyPost({ title:'Test du pupitre', message:'Le mail fonctionne.', email: S.settings.email }); toast('Notification et mail envoyés. Vérifie ton téléphone et ta boîte mail.'); }
+    catch(e){ toast(`Notification envoyée, mais le mail a été refusé (${e.message}).`, true); }
+  } else toast('Notification envoyée. Ajoute une adresse mail pour tester le mail.');
+};
+actions.flush = () => { flushOutbox(); toast('Nouvel essai lancé.'); };
+actions['clear-outbox'] = () => confirmBox('Abandonner les envois en attente ?', 'Les messages en attente ne partiront jamais. Les données restent dans le tableau.', 'Abandonner', 'b-red', () => { S.outbox = []; save(); render(); });
+actions['change-pin'] = () => openPin('change1');
+actions.backup = () => { const d = new Date(); deliverFile(`pupitre-sauvegarde-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`, 'application/json', JSON.stringify(Object.assign({app:'pupitre', exportedAt: now()}, S), null, 1)); };
+actions.restore = () => { $('#f-backup').value = ''; $('#f-backup').click(); };
+$('#f-backup').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if(!data || data.app !== 'pupitre' || !Array.isArray(data.classes)) throw new Error('format');
+    confirmBox('Remplacer toutes les données ?', `La sauvegarde contient ${data.classes.length} classe(s) et ${(data.passages || []).length} passage(s). Les données actuelles de cet iPad seront remplacées.`, 'Remplacer', 'b-red', () => {
+      delete data.app; delete data.exportedAt; S = migrate(data); save(); ui.edit = null; render(); toast('Sauvegarde importée.');
+    });
+  } catch(err){ toast("Ce fichier n'est pas une sauvegarde du pupitre.", true); }
+});
+actions.wipe = () => {
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Tout effacer"><h2>Tout effacer ?</h2><p>Classes, résultats, réglages et code : tout disparaît de cet iPad. Exporte d'abord une sauvegarde.</p>
+    <label class="f" style="width:100%;text-align:left">Écris EFFACER pour confirmer<input type="text" id="wipe-in" autocapitalize="characters" autocomplete="off"></label>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-big b-red" data-action="wipe-ok">Effacer</button></div></div>`);
+};
+actions['wipe-ok'] = () => { const v = ($('#wipe-in') || {}).value || ''; if(v.trim().toUpperCase() !== 'EFFACER'){ toast('Écris EFFACER pour confirmer.', true); return; } closeModal(); S = defaultState(); save(); ui.mode = 'pin'; ui.pinPurpose = 'setup1'; ui.pinBuf = ''; render(); };
+
+/* ---- édition d'une classe ---- */
+function blankTopics(){ return [{title:'', question:'', steps:[]},{title:'', question:'', steps:[]}]; }
+actions['new-class'] = () => { ui.edit = { view:'class', id:null, dirty:false, draft:{ name:'', unit:'', studentsText:'', topics: blankTopics() } }; render(); };
+actions['edit-class'] = el => {
+  const c = getClass(el.dataset.id); if(!c) return;
+  ui.edit = { view:'class', id:c.id, dirty:false, draft:{ name:c.name, unit:c.unit || '', studentsText: c.students.map(s => s.name).join('\n'), topics: JSON.parse(JSON.stringify(c.topics.length === 2 ? c.topics : blankTopics())) } };
+  render();
+};
+actions['new-test'] = el => {
+  const c = getClass(el.dataset.id); if(!c) return;
+  const sess = activeSession();
+  if(sess && sess.classId === c.id) return toast('Termine d’abord la séance en cours de cette classe.', true);
+  const n = passagesOf(c.id).length;
+  const start = () => { ui.edit = { view:'class', id:c.id, newTest:true, dirty:true, draft:{ name:c.name, unit:'', studentsText: c.students.map(s => s.name).join('\n'), topics: blankTopics() } }; render(); };
+  if(!n) return toast('Le test actuel n’a encore aucun passage : modifie simplement l’unité et les topics de la classe.', true);
+  start();
+};
+function viewClassEdit(){
+  const d = ui.edit.draft; const n = parseNames(d.studentsText).length;
+  const tps = [0,1].map(i => { const t = d.topics[i]; return `<div class="mini-topic"><span class="tt">TOPIC ${i+1}</span><span class="mt" lang="en">${t.title ? rich(t.title) : '<em style="color:#B42318">pas encore défini</em>'}</span><span class="note">${t.steps.length} étape(s)</span></div>`; }).join('');
+  const cl0 = ui.edit.id ? getClass(ui.edit.id) : null;
+  const nCur = cl0 ? passagesOf(cl0.id).length : 0;
+  const banner = ui.edit.newTest
+    ? `<div class="warn">Nouveau test pour la ${esc(cl0.name)} : les ${nCur} passage(s) du test « ${esc(testName(cl0, cl0.testId))} » seront archivés à l'enregistrement (toujours visibles dans Classes et résultats). Tous les élèves redeviennent disponibles. Indique l'unité et colle les nouveaux topics.</div>`
+    : nCur ? `<div class="warn">${nCur} élève(s) ont déjà passé le test actuel. Pour un nouveau test, utilise plutôt « Nouveau test » dans les réglages : ici, change seulement les topics pour corriger une faute.</div>` : '';
+  return `<div class="rowx"><button type="button" class="btn sm" data-action="edit-cancel">${ICON.back} Retour</button><h1 style="margin:0">${ui.edit.newTest ? 'Nouveau test' : ui.edit.id ? 'Modifier la classe' : 'Nouvelle classe'}</h1></div>
+  ${banner}
+  <div class="grid2">
+    <section class="card">
+      <div class="grid2" style="gap:12px"><label class="f">Nom de la classe<input type="text" id="c-name" value="${esc(d.name)}" placeholder="11E" maxlength="20" data-input="draft"></label>
+      <label class="f">Unité affichée<input type="text" id="c-unit" value="${esc(d.unit)}" placeholder="Unit 3 – Our planet" maxlength="60" data-input="draft"></label></div>
+      <label class="f"><span>Élèves, un par ligne (<span id="c-count">${n}</span>)</span><textarea id="c-students" rows="11" placeholder="Colle ici la colonne des noms copiée depuis Excel" data-input="draft" autocapitalize="words" spellcheck="false">${esc(d.studentsText)}</textarea></label>
+      <div class="rowx"><button type="button" class="btn sm" data-action="import-students">Importer un fichier Excel ou CSV</button><span class="note">ou copier-coller la colonne depuis Excel</span></div>
+    </section>
+    <section class="card"><h2>Topics</h2>${tps}
+      <div class="rowx"><button type="button" class="btn prim" data-action="paste-topics">Coller les topics préparés par Claude</button><button type="button" class="btn" data-action="manual-topics">Modifier à la main</button></div>
+      <p class="note">Le tirage et l'affichage utilisent exactement ces deux topics.</p>
+    </section>
+  </div>
+  <div class="rowx">${ui.edit.id && !ui.edit.newTest ? `<button type="button" class="btn danger" data-action="delete-class">Supprimer la classe</button>` : ''}<span class="spacer"></span>
+    <button type="button" class="btn" data-action="edit-cancel">Annuler</button><button type="button" class="btn prim" data-action="class-save">${ui.edit.newTest ? 'Archiver l’ancien test et enregistrer' : 'Enregistrer la classe'}</button></div>`;
+}
+function syncDraft(){
+  if(!ui.edit || ui.edit.view !== 'class') return;
+  const d = ui.edit.draft; const nm = $('#c-name'), un = $('#c-unit'), st = $('#c-students');
+  if(nm) d.name = nm.value; if(un) d.unit = un.value; if(st) d.studentsText = st.value;
+}
+document.addEventListener('input', e => {
+  if(e.target.dataset.input === 'draft'){ syncDraft(); ui.edit.dirty = true; const c = $('#c-count'); if(c) c.textContent = parseNames(ui.edit.draft.studentsText).length; }
+  if(e.target.dataset.input === 'tedit'){ readTopicForm(); ui.edit.tdirty = true; }
+});
+function parseNames(text){ return String(text || '').split(/\r?\n/).map(clean).filter(Boolean); }
+actions['edit-cancel'] = () => {
+  if(ui.edit && ui.edit.view === 'topics'){ ui.edit.view = 'class'; ui.edit.tdraft = null; render(); return; }
+  syncDraft();
+  if(ui.edit && ui.edit.dirty) return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.tab = 'reglages'; render(); });
+  ui.edit = null; ui.tab = 'reglages'; render();
+};
+actions['class-save'] = () => {
+  syncDraft(); const d = ui.edit.draft;
+  const name = clean(d.name), unit = clean(d.unit), names = parseNames(d.studentsText);
+  if(!name) return toast('Donne un nom à la classe.', true);
+  if(S.classes.some(c => c.id !== ui.edit.id && c.name.toLowerCase() === name.toLowerCase())) return toast('Une classe porte déjà ce nom.', true);
+  const seen = new Set(), dups = [];
+  for(const n of names){ const k = n.toLowerCase(); if(seen.has(k)) dups.push(n); seen.add(k); }
+  if(dups.length) return toast(`Nom en double : ${dups.join(', ')}. Ajoute par exemple une initiale pour les distinguer.`, true);
+  const old = ui.edit.id ? getClass(ui.edit.id) : null;
+  const byName = new Map((old ? old.students : []).map(s => [s.name.toLowerCase(), s]));
+  const students = names.map(n => { const ex = byName.get(n.toLowerCase()); return ex ? {id: ex.id, name: n} : {id: uid(), name: n}; });
+  const kept = new Set(students.map(s => s.id));
+  const removedWithPassage = old ? old.students.filter(s => !kept.has(s.id) && S.passages.some(p => p.classId === old.id && p.studentId === s.id)) : [];
+  if(ui.edit.newTest){
+    if(!unit) return toast('Indique l’unité du nouveau test (ex. Unit 4 – Growing up).', true);
+    if(!topicsValid({topics: d.topics})) return toast('Colle les deux nouveaux topics avant d’enregistrer.', true);
+    const sess = activeSession(); if(sess && sess.classId === old.id) return toast('Termine d’abord la séance en cours de cette classe.', true);
+  }
+  const doSave = () => {
+    if(old && ui.edit.newTest){
+      old.archives.push({ testId: old.testId, unit: old.unit || '', topics: old.topics, archivedAt: now() });
+      old.testId = 't' + uid();
+    }
+    if(old){ old.name = name; old.unit = unit; old.students = students; old.topics = d.topics; }
+    else S.classes.push({ id: uid(), name, unit, students, topics: d.topics, testId: 't' + uid(), archives: [], createdAt: now() });
+    const wasNew = ui.edit.newTest; save(); ui.edit = null; ui.tab = 'reglages'; render(); toast(wasNew ? 'Nouveau test prêt. L’ancien est archivé.' : 'Classe enregistrée.');
+  };
+  if(removedWithPassage.length) return confirmBox('Retirer des élèves déjà passés ?', `${removedWithPassage.map(s => esc(s.name)).join(', ')} ne sont plus dans la liste. Leurs passages restent dans l'export, marqués « élève retiré ».`, 'Enregistrer quand même', 'b-dark', doSave);
+  doSave();
+};
+actions['delete-class'] = () => {
+  const c = getClass(ui.edit.id); if(!c) return;
+  if(activeSession() && activeSession().classId === c.id) return toast('Termine d’abord la séance en cours de cette classe.', true);
+  const n = S.passages.filter(p => p.classId === c.id).length;
+  confirmBox(`Supprimer la ${c.name} ?`, n ? `<strong>${n} passage(s) enregistré(s) seront effacés.</strong> Exporte le tableau avant si besoin.` : 'La classe et sa liste d’élèves seront effacées.', 'Supprimer', 'b-red', () => {
+    S.classes = S.classes.filter(x => x.id !== c.id); S.passages = S.passages.filter(p => p.classId !== c.id); S.sessions = S.sessions.filter(x => x.classId !== c.id);
+    save(); ui.edit = null; ui.tab = 'reglages'; render(); toast('Classe supprimée.');
+  });
+};
+
+/* ---- import Excel / CSV ---- */
+actions['import-students'] = () => { syncDraft(); $('#f-students').value = ''; $('#f-students').click(); };
+$('#f-students').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try {
+    let rows;
+    const lower = f.name.toLowerCase();
+    if(lower.endsWith('.xls') && !lower.endsWith('.xlsx')) throw new Error("Ancien format .xls : dans Excel, enregistre le fichier en .xlsx ou en .csv.");
+    const buf = await f.arrayBuffer(); const head = new Uint8Array(buf.slice(0, 4));
+    if(head[0] === 0x50 && head[1] === 0x4B) rows = await parseXlsx(buf);
+    else rows = parseCsv(decodeText(buf));
+    rows = rows.map(r => r.map(clean)).filter(r => r.some(Boolean));
+    if(!rows.length) throw new Error('Le fichier ne contient aucun nom.');
+    openMapper(rows);
+  } catch(err){ toast(err.message && err.message.length > 12 ? err.message : "Impossible de lire ce fichier. Essaie un export .xlsx ou .csv.", true); }
+});
+function decodeText(buf){
+  let t = new TextDecoder('utf-8').decode(buf);
+  if(t.includes('�')){ try { t = new TextDecoder('windows-1252').decode(buf); } catch(e) {} }
+  return t.replace(/^﻿/, '');
+}
+function parseCsv(text){
+  const first = text.split(/\r?\n/).find(l => l.trim()) || '';
+  const counts = [';', ',', '\t'].map(d => [d, first.split(d).length]); counts.sort((a,b) => b[1] - a[1]);
+  const delim = counts[0][1] > 1 ? counts[0][0] : ';';
+  const rows = []; let row = [], cell = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === delim){ row.push(cell); cell = ''; }
+    else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+async function readZip(buf){
+  const dv = new DataView(buf); let eocd = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){ if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+  if(eocd < 0) throw new Error('Fichier Excel illisible.');
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const files = {}; const td = new TextDecoder();
+  for(let n = 0; n < count; n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) throw new Error('Fichier Excel illisible.');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    files[td.decode(new Uint8Array(buf, p + 46, nl))] = { method, csize, lho }; p += 46 + nl + el + cl;
+  }
+  return { async get(name){
+    const f = files[name]; if(!f) return null;
+    const start = f.lho + 30 + dv.getUint16(f.lho + 26, true) + dv.getUint16(f.lho + 28, true);
+    const data = new Uint8Array(buf, start, f.csize);
+    if(f.method === 0) return td.decode(data);
+    if(f.method === 8){
+      if(typeof DecompressionStream === 'undefined') throw new Error("Cet appareil ne sait pas lire les .xlsx : utilise un export .csv ou le copier-coller.");
+      const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return new TextDecoder().decode(out);
+    }
+    throw new Error('Format Excel non pris en charge.');
+  } };
+}
+function colIndex(letters){ let n = 0; for(const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+async function parseXlsx(buf){
+  const z = await readZip(buf); const P = new DOMParser(); const all = (doc, tag) => Array.from(doc.getElementsByTagNameNS('*', tag));
+  const wbx = await z.get('xl/workbook.xml'); if(!wbx) throw new Error('Fichier Excel illisible.');
+  const wb = P.parseFromString(wbx, 'application/xml'); const sheet = all(wb, 'sheet')[0];
+  let target = 'worksheets/sheet1.xml';
+  if(sheet){
+    const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sheet.getAttribute('r:id');
+    const relx = await z.get('xl/_rels/workbook.xml.rels');
+    if(relx && rid){ for(const r of all(P.parseFromString(relx, 'application/xml'), 'Relationship')) if(r.getAttribute('Id') === rid) target = r.getAttribute('Target'); }
+  }
+  const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+  const ss = []; const ssx = await z.get('xl/sharedStrings.xml');
+  if(ssx){ for(const si of all(P.parseFromString(ssx, 'application/xml'), 'si')) ss.push(all(si, 't').map(t => t.textContent).join('')); }
+  const shx = await z.get(path); if(!shx) throw new Error('Feuille Excel introuvable.');
+  const rows = [];
+  for(const row of all(P.parseFromString(shx, 'application/xml'), 'row')){
+    const arr = [];
+    for(const c of all(row, 'c')){
+      const ref = c.getAttribute('r'); const col = ref ? colIndex(ref.replace(/[0-9]/g, '')) : arr.length;
+      const t = c.getAttribute('t'); const v = all(c, 'v')[0]; let val = '';
+      if(t === 's') val = v ? (ss[Number(v.textContent)] ?? '') : '';
+      else if(t === 'inlineStr') val = all(c, 't').map(x => x.textContent).join('');
+      else val = v ? v.textContent : '';
+      arr[col] = val;
+    }
+    rows.push(Array.from(arr, x => x ?? ''));
+  }
+  return rows;
+}
+const mapper = { rows:null, header:false, c1:0, c2:-1 };
+function openMapper(rows){
+  const width = Math.max(...rows.map(r => r.length));
+  const isHead = rows[0].some(v => /^(nom|pr[ée]nom|name|first ?name|last ?name|surname|[ée]l[èe]ve|nom complet|nom et pr[ée]nom)s?$/i.test(v));
+  mapper.rows = rows; mapper.header = isHead; mapper.width = width;
+  const h = isHead ? rows[0].map(v => v.toLowerCase()) : [];
+  const fi = h.findIndex(v => /pr[ée]nom|first/.test(v)), li = h.findIndex(v => /^(nom|name|last ?name|surname)$/.test(v));
+  const nonEmpty = [...Array(width).keys()].filter(i => rows.slice(isHead ? 1 : 0).some(r => r[i]));
+  if(fi >= 0 && li >= 0){ mapper.c1 = fi; mapper.c2 = li; }
+  else if(nonEmpty.length === 1){ mapper.c1 = nonEmpty[0]; mapper.c2 = -1; }
+  else { mapper.c1 = nonEmpty[0] ?? 0; mapper.c2 = nonEmpty.length >= 2 && !isFullName(rows, nonEmpty[0], isHead) ? nonEmpty[1] : -1; }
+  renderMapper();
+}
+function isFullName(rows, c, head){ const vals = rows.slice(head ? 1 : 0).map(r => r[c]).filter(Boolean); return vals.length && vals.filter(v => v.includes(' ')).length / vals.length > 0.6; }
+function mappedNames(){ return mapper.rows.slice(mapper.header ? 1 : 0).map(r => clean(`${r[mapper.c1] || ''} ${mapper.c2 >= 0 ? r[mapper.c2] || '' : ''}`)).filter(Boolean); }
+function colLabel(i){ const L = String.fromCharCode(65 + (i % 26)); const sample = mapper.rows[mapper.header ? 1 : 0] ? mapper.rows[mapper.header ? 1 : 0][i] : ''; const h = mapper.header ? mapper.rows[0][i] : ''; return `Colonne ${L}${h ? ' « ' + h + ' »' : ''}${sample ? ' (ex. ' + sample + ')' : ''}`; }
+function renderMapper(){
+  const opts = (sel, none) => (none ? `<option value="-1" ${sel === -1 ? 'selected' : ''}>Aucune</option>` : '') + [...Array(mapper.width).keys()].map(i => `<option value="${i}" ${sel === i ? 'selected' : ''}>${esc(colLabel(i))}</option>`).join('');
+  const names = mappedNames();
+  modal(`<div class="dlg wide" role="dialog" aria-modal="true" aria-label="Importer la liste"><h2>Importer la liste d'élèves</h2>
+    <p>Choisis les colonnes qui forment le nom affiché sur l'écran des élèves.</p>
+    <div class="grid2" style="gap:12px"><label class="f">Première partie du nom<select id="m-c1" data-change="mapper">${opts(mapper.c1, false)}</select></label>
+    <label class="f">Deuxième partie (facultatif)<select id="m-c2" data-change="mapper">${opts(mapper.c2, true)}</select></label></div>
+    <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="m-head" data-change="mapper" ${mapper.header ? 'checked' : ''} style="width:22px;height:22px"> La première ligne est un titre (ne pas l'importer)</label>
+    <p><strong>${names.length} élève(s)</strong>, par exemple : ${esc(names.slice(0, 4).join(' · '))}${names.length > 4 ? '…' : ''}</p>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-sec" data-action="map-add">Ajouter à la liste</button><button type="button" class="b-big b-blue" data-action="map-replace">Remplacer la liste</button></div></div>`);
+}
+document.addEventListener('change', e => {
+  if(e.target.dataset.change === 'mapper'){ mapper.c1 = Number($('#m-c1').value); mapper.c2 = Number($('#m-c2').value); mapper.header = $('#m-head').checked; renderMapper(); }
+  if(e.target.dataset.change === 'tedit'){ readTopicForm(); ui.edit.tdirty = true; render(); }
+});
+function applyMapped(replace){
+  const names = mappedNames(); closeModal(); if(!ui.edit) return;
+  const d = ui.edit.draft; d.studentsText = replace ? names.join('\n') : [...parseNames(d.studentsText), ...names].join('\n');
+  ui.edit.dirty = true; render(); toast(`${names.length} élève(s) importé(s). N'oublie pas d'enregistrer la classe.`);
+}
+actions['map-replace'] = () => applyMapped(true);
+actions['map-add'] = () => applyMapped(false);
+
+/* ---- topics : collage du bloc préparé par Claude ---- */
+const TOPIC_EXAMPLE = `TOPIC 1: My town in 2050 – a better place to live?
+QUESTION: What will your town be like in 2050? Will it be better for teenagers?
+[grey] Say: "Code {code}. My name is … and I'm in class {class}." | MUST!
+[blue] Your village / town **today**: one good thing and one big problem. | 1 + 1
+[green] Predictions about your town in 2050 with **will / won't**. | × 4
+
+TOPIC 2: Our planet in 2050 – what will change?
+QUESTION: How will our planet change by 2050?
+[grey] Say: "Code {code}. My name is … and I'm in class {class}." | MUST!
+…`;
+function parseTopics(text){
+  const topics = [], errors = []; let cur = null;
+  String(text || '').split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim(); if(!line || line === '…' || line === '...') return;
+    let m;
+    if((m = line.match(/^#*\s*TOPIC\s*([12])\s*[:.\-–]\s*(.+)$/i))){ cur = { n:Number(m[1]), title:m[2].trim(), question:'', steps:[] }; topics.push(cur); return; }
+    if(!cur){ errors.push(`Ligne ${i+1} : écris d'abord « TOPIC 1: titre ».`); return; }
+    if((m = line.match(/^(QUESTION|Q)\s*[:.]\s*(.+)$/i))){ cur.question = m[2].trim(); return; }
+    if((m = line.match(/^[-•*]?\s*\[\s*([^\]]+?)\s*\]\s*(.+)$/))){
+      const key = m[1].toLowerCase(); const color = COLOR_ALIASES[key] || (/^#[0-9a-f]{6}$/i.test(m[1]) ? m[1] : null);
+      if(!color){ errors.push(`Ligne ${i+1} : couleur « ${m[1]} » inconnue (gris, bleu, vert, orange, violet, jaune, rose, rouge ou #RRVVBB).`); return; }
+      let body = m[2], badge = ''; const k = body.lastIndexOf('|'); if(k >= 0){ badge = body.slice(k+1).trim(); body = body.slice(0, k).trim(); }
+      if(!body){ errors.push(`Ligne ${i+1} : étape vide.`); return; }
+      cur.steps.push({ color, text: body, badge }); return;
+    }
+    errors.push(`Ligne ${i+1} non comprise : « ${line.slice(0, 50)} ».`);
+  });
+  const t1 = topics.filter(t => t.n === 1), t2 = topics.filter(t => t.n === 2);
+  if(t1.length !== 1 || t2.length !== 1) errors.push('Il faut exactement un TOPIC 1 et un TOPIC 2.');
+  for(const t of topics) if(!t.steps.length) errors.push(`TOPIC ${t.n} n'a aucune étape.`);
+  const result = t1.length === 1 && t2.length === 1 ? [t1[0], t2[0]].map(t => ({ title:t.title, question:t.question, steps:t.steps })) : null;
+  return { topics: result, errors };
+}
+actions['paste-topics'] = () => { syncDraft(); pasteState.text = ''; renderPaste(); };
+const pasteState = { text:'' };
+function renderPaste(result){
+  let preview = '';
+  if(result){
+    if(result.errors.length) preview = `<ul class="err-list">${result.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
+    else preview = result.topics.map((t, i) => `<div><strong>TOPIC ${i+1} · ${rich(t.title)}</strong><div class="preview-steps">${t.steps.map(s => `<div><span class="swatch" style="background:${colorOf(s.color)[0]}"></span>${rich(s.text)}${s.badge ? ' <strong>· ' + esc(s.badge) + '</strong>' : ''}</div>`).join('')}</div></div>`).join('');
+  }
+  modal(`<div class="dlg wide" role="dialog" aria-modal="true" aria-label="Coller les topics"><h2>Coller les topics</h2>
+    <p>Colle le bloc préparé par Claude avec ta feuille de route. Forme attendue :</p><pre class="code">${esc(TOPIC_EXAMPLE)}</pre>
+    <label class="f">Bloc à coller<textarea id="paste-in" rows="8" spellcheck="false" autocapitalize="off">${esc(pasteState.text)}</textarea></label>
+    ${preview}
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-sec" data-action="paste-check">Vérifier</button><button type="button" class="b-big b-blue" data-action="paste-use" ${result && !result.errors.length ? '' : 'disabled style="opacity:.45"'}>Utiliser ces topics</button></div></div>`);
+}
+actions['paste-check'] = () => { pasteState.text = ($('#paste-in') || {}).value || ''; renderPaste(parseTopics(pasteState.text)); };
+actions['paste-use'] = () => {
+  pasteState.text = ($('#paste-in') || {}).value || pasteState.text; const r = parseTopics(pasteState.text);
+  if(r.errors.length || !r.topics) return renderPaste(r);
+  ui.edit.draft.topics = r.topics; ui.edit.dirty = true; closeModal(); render(); toast("Topics prêts. N'oublie pas d'enregistrer la classe.");
+};
+
+/* ---- topics : édition manuelle ---- */
+actions['manual-topics'] = () => { syncDraft(); ui.edit.tdraft = JSON.parse(JSON.stringify(ui.edit.draft.topics)); ui.edit.view = 'topics'; ui.edit.tdirty = false; render(); };
+function viewTopicEdit(){
+  const T = ui.edit.tdraft;
+  const colorSel = (c, i, j) => `<select data-input="tedit" data-change="tedit" data-k="color" data-t="${i}" data-s="${j}" aria-label="Couleur">${Object.entries(PALETTE).map(([k, v]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${v[2]}</option>`).join('')}${PALETTE[c] ? '' : `<option value="${esc(c)}" selected>${esc(c)}</option>`}</select>`;
+  const block = (t, i) => `<section class="card"><div class="rowx"><span class="mini-topic" style="padding:0;background:none"><span class="tt">TOPIC ${i+1}</span></span></div>
+    <label class="f">Titre (en anglais)<input type="text" value="${esc(t.title)}" data-input="tedit" data-k="title" data-t="${i}" spellcheck="false"></label>
+    <label class="f">Question (facultatif)<input type="text" value="${esc(t.question)}" data-input="tedit" data-k="question" data-t="${i}" spellcheck="false"></label>
+    <span class="note">Étapes · **gras** possible · {code} et {class} sont remplacés automatiquement</span>
+    ${t.steps.map((s, j) => `<div class="ed-step"><div style="display:flex;align-items:center;gap:6px"><span class="swatch" style="background:${colorOf(s.color)[0]};width:18px;height:46px;margin:0;border-radius:6px"></span>${colorSel(s.color, i, j)}</div>
+      <input class="inp" type="text" value="${esc(s.text)}" data-input="tedit" data-k="text" data-t="${i}" data-s="${j}" aria-label="Texte de l'étape ${j+1}" spellcheck="false">
+      <input class="inp" type="text" value="${esc(s.badge)}" data-input="tedit" data-k="badge" data-t="${i}" data-s="${j}" aria-label="Pastille" placeholder="× 2">
+      <div class="ic"><button type="button" data-action="st-up" data-t="${i}" data-s="${j}" aria-label="Monter" ${j === 0 ? 'disabled' : ''}>↑</button><button type="button" data-action="st-down" data-t="${i}" data-s="${j}" aria-label="Descendre" ${j === t.steps.length - 1 ? 'disabled' : ''}>↓</button><button type="button" data-action="st-del" data-t="${i}" data-s="${j}" aria-label="Supprimer">✕</button></div></div>`).join('')}
+    <div><button type="button" class="btn sm" data-action="st-add" data-t="${i}">+ Ajouter une étape</button></div></section>`;
+  return `<div class="rowx"><button type="button" class="btn sm" data-action="edit-cancel">${ICON.back} Retour</button><h1 style="margin:0">Topics de la classe</h1><span class="spacer"></span><button type="button" class="btn prim" data-action="topics-ok">Valider les topics</button></div>
+    ${T.map(block).join('')}
+    <div class="rowx"><span class="spacer"></span><button type="button" class="btn" data-action="edit-cancel">Annuler</button><button type="button" class="btn prim" data-action="topics-ok">Valider les topics</button></div>`;
+}
+function readTopicForm(){
+  const T = ui.edit && ui.edit.tdraft; if(!T) return;
+  document.querySelectorAll('[data-input="tedit"]').forEach(el => {
+    const t = T[Number(el.dataset.t)]; if(!t) return;
+    if(el.dataset.s != null){ const s = t.steps[Number(el.dataset.s)]; if(s) s[el.dataset.k] = el.value; }
+    else t[el.dataset.k] = el.value;
+  });
+}
+actions['st-add'] = el => { readTopicForm(); ui.edit.tdraft[Number(el.dataset.t)].steps.push({color:'grey', text:'', badge:''}); ui.edit.tdirty = true; render(); };
+actions['st-del'] = el => { readTopicForm(); ui.edit.tdraft[Number(el.dataset.t)].steps.splice(Number(el.dataset.s), 1); ui.edit.tdirty = true; render(); };
+actions['st-up'] = el => { readTopicForm(); const a = ui.edit.tdraft[Number(el.dataset.t)].steps, j = Number(el.dataset.s); if(j > 0) [a[j-1], a[j]] = [a[j], a[j-1]]; render(); };
+actions['st-down'] = el => { readTopicForm(); const a = ui.edit.tdraft[Number(el.dataset.t)].steps, j = Number(el.dataset.s); if(j < a.length - 1) [a[j+1], a[j]] = [a[j], a[j+1]]; render(); };
+actions['topics-ok'] = () => {
+  readTopicForm(); const T = ui.edit.tdraft;
+  for(const t of T){ t.title = clean(t.title); t.question = clean(t.question); t.steps = t.steps.map(s => ({color:s.color, text:clean(s.text), badge:clean(s.badge)})).filter(s => s.text); }
+  const bad = T.findIndex(t => !t.title || !t.steps.length);
+  if(bad >= 0) return toast(`Le topic ${bad+1} doit avoir un titre et au moins une étape.`, true);
+  ui.edit.draft.topics = T; ui.edit.tdraft = null; ui.edit.view = 'class'; ui.edit.dirty = true; render(); toast("Topics validés. N'oublie pas d'enregistrer la classe.");
+};
+
+/* ---------------- événements globaux ---------------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if(!el || el.disabled) return;
+  const inModal = !!el.closest('#modal');
+  if(inModal && now() < modalGuardUntil) { e.preventDefault(); return; }
+  if(ui.mode === 'student' && now() < guardUntil && !inModal) { e.preventDefault(); return; }
+  const fn = actions[el.dataset.action]; if(fn){ e.preventDefault(); fn(el, e); }
+});
+// appui long (1,5 s) sur « TEST ORAL » : accès enseignant depuis n'importe quel écran élève
+let lpTimer = null;
+document.addEventListener('pointerdown', e => { if(e.target.closest('[data-longpress]')){ clearTimeout(lpTimer); lpTimer = setTimeout(() => openPin('enter'), 1500); } });
+['pointerup','pointercancel','pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(lpTimer), true));
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('contextmenu', e => { if(ui.mode === 'student') e.preventDefault(); });
+
+// écran toujours allumé pendant le mode élève
+let wakeLock = null;
+async function keepAwake(on){
+  try {
+    if(on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible'){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    else if(!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+  } catch(e) { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ load(); if(ui.mode === 'student') render(); flushOutbox(); } });
+window.addEventListener('storage', e => { if(e.key === KEY && ui.mode === 'student'){ load(); render(); } });
+
+/* ---------------- démarrage ---------------- */
+load();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+flushOutbox();
+</script>
+</body>
+</html>

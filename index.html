@@ -73,6 +73,50 @@ body.admin,body.admin .screen{background:var(--abg)}
 .btn-draw:active{transform:translateY(4px);box-shadow:0 4px 0 var(--blue-d)}
 .btn-back{margin-top:30px;height:52px;padding:0 24px;border-radius:26px;border:2px solid #D5D2CB;background:#fff;color:var(--ink2);font-size:18px;font-weight:500;display:flex;align-items:center;gap:10px}
 
+/* ---------- choix du topic ---------- */
+.choose{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 44px 20px;text-align:center}
+.choose .hi{margin:0;font-size:20px;color:var(--muted)}
+.choose h1{margin:0;font-size:44px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.choose .lead{margin:2px 0 8px;font-size:21px;color:var(--ink2)}
+.cards{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.cards.n3,.cards.n5,.cards.n6{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cards.n4,.cards.n5,.cards.n6{gap:16px}
+.cards.n3 .tcard{min-height:clamp(220px,36vh,320px)}
+.cards.n4 .tcard,.cards.n5 .tcard,.cards.n6 .tcard{min-height:0}
+.cards.n3 .tc-head,.cards.n4 .tc-head,.cards.n5 .tc-head,.cards.n6 .tc-head{padding:10px 16px}
+.cards.n4 .tc-head .tc-n,.cards.n5 .tc-head .tc-n,.cards.n6 .tc-head .tc-n{font-size:30px}
+.cards.n4 .tc-body,.cards.n5 .tc-body,.cards.n6 .tc-body{padding:12px 16px 14px;gap:6px}
+.cards.n3 .tc-body b{font-size:clamp(19px,1.8vw,26px)}
+.cards.n4 .tc-body b,.cards.n5 .tc-body b,.cards.n6 .tc-body b{font-size:clamp(17px,1.55vw,22px)}
+.cards.n4 .tc-body i,.cards.n5 .tc-body i,.cards.n6 .tc-body i{font-size:clamp(14px,1.25vw,17px)}
+.cards.n4 .tc-pick,.cards.n5 .tc-pick,.cards.n6 .tc-pick{font-size:16px;padding:8px 14px}
+.cards.has-cur.n4 .tcard:not(.cur) .tc-pick,.cards.has-cur.n5 .tcard:not(.cur) .tc-pick,.cards.has-cur.n6 .tcard:not(.cur) .tc-pick{padding:6px 12px}
+.cards.n4 .tc-cur,.cards.n5 .tc-cur,.cards.n6 .tc-cur{font-size:15px;padding:5px 12px 5px 8px}
+.choose.many{gap:10px;padding-top:10px}
+.choose.many h1{font-size:34px}
+.tcard{position:relative;min-height:clamp(230px,38vh,340px);border-radius:22px;border:3px solid #D5D2CB;background:#fff;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;box-shadow:0 6px 0 #D5D2CB}
+.tcard:active{transform:translateY(3px);box-shadow:0 3px 0 #D5D2CB}
+.tcard .tc-head{display:flex;align-items:center;gap:12px;background:var(--topic);color:#fff;padding:14px 20px}
+.tcard .tc-head b{font-size:16px;letter-spacing:1px}
+.tcard .tc-head .tc-n{font-size:40px;font-weight:700;line-height:1}
+.tcard .tc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px 22px 22px}
+.tcard .tc-body b{font-size:clamp(22px,2.1vw,30px);line-height:1.2}
+.tcard .tc-body i{font-size:clamp(16px,1.5vw,20px);color:var(--ink2);line-height:1.35}
+.tcard .tc-pick{margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:8px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;padding:11px 18px;border-radius:12px}
+.cards.has-cur .tcard:not(.cur){border-color:#E3E1DC;box-shadow:0 4px 0 #E3E1DC}
+.cards.has-cur .tcard:not(.cur) .tc-head{background:#8C8C8C}
+.cards.has-cur .tcard:not(.cur) .tc-body{color:#5B6169}
+.cards.has-cur .tcard:not(.cur) .tc-pick{background:#fff;color:var(--blue);border:2px solid var(--blue);padding:9px 16px}
+.tcard.cur{border:4px solid var(--blue);box-shadow:0 8px 0 var(--blue-d)}
+.tcard.cur .tc-head{background:var(--blue)}
+.tcard .tc-cur{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;color:var(--blue);font-size:17px;font-weight:700;padding:7px 14px 7px 10px;border-radius:999px}
+.tcard .tc-cur svg{width:22px;height:22px}
+.btn-change{height:60px;padding:0 22px;border-radius:16px;border:2px solid #D5D2CB;background:#fff;color:var(--ink2);font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px}
+.seg{display:flex;gap:0;border:2px solid #C9D1DA;border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{height:46px;padding:0 18px;border:none;background:#fff;font-size:16px;font-weight:600;color:var(--ink2)}
+.seg button+button{border-left:2px solid #C9D1DA}
+.seg button.on{background:var(--blue);color:#fff}
+
 /* ---------- shuffle ---------- */
 .shuffle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
 .shuffle p{margin:0;font-size:22px;color:var(--muted)}
@@ -97,6 +141,7 @@ body.admin,body.admin .screen{background:var(--abg)}
 .steps{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
 .step{flex:1 1 0;min-height:44px;max-height:84px;display:flex;align-items:stretch;background:#fff;border-radius:10px;overflow:hidden}
 .step-n{width:54px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border-left:7px solid}
+.step-t .red,.preview-steps .red{color:#C0392B}
 .step-t{flex:1;min-width:0;display:flex;align-items:center;padding:4px 18px;font-size:clamp(17px,1.55vw,22px);line-height:1.3}
 .step-b{width:clamp(100px,9vw,130px);flex:none;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.45vw,20px);font-weight:700;text-align:center;padding:0 6px}
 .t-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -105,9 +150,12 @@ body.admin,body.admin .screen{background:var(--abg)}
 .btn-go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
 .btn-stop{height:76px;padding:0 44px;border-radius:20px;border:none;background:#262626;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #000}
 .btn-stop:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
-.timer{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:16px;font-variant-numeric:tabular-nums}
-.timer .bar{width:140px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
-.timer .bar i{display:block;background:#A6A6A6;width:0}
+.timer{display:flex;align-items:center;gap:10px;color:#8A8F96;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.timer svg{width:30px;height:30px;flex:none;transform:rotate(-90deg)}
+.timer .ring-bg{fill:none;stroke:#E6E3DD;stroke-width:3}
+.timer .ring{fill:none;stroke:#A9ADB3;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.timer #tm{font-size:18px;font-weight:500;color:#7A8088}
+.timer .tm-total{font-size:15px;color:#A9ADB3}
 
 /* ---------- end ---------- */
 .end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 60px;text-align:center}
@@ -123,14 +171,15 @@ body.admin,body.admin .screen{background:var(--abg)}
 /* ---------- modal ---------- */
 #modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(31,35,40,.55);padding:24px}
 #modal.on{display:flex}
-.dlg{width:min(460px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:32px 34px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.dlg{width:min(500px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:32px 34px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .dlg.wide{width:min(820px,100%);align-items:stretch;text-align:left}
 .dlg>*{flex-shrink:0}
 .dlg h2{margin:0;font-size:27px;font-weight:700}
 .dlg p{margin:0;font-size:17px;color:var(--ink2);line-height:1.5}
 .dlg .ico{width:72px;height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center}
 .dlg .row{display:flex;gap:12px;margin-top:8px;width:100%}
-.dlg .row>*{flex:1}
+.dlg .row>*{flex:1 1 auto;white-space:nowrap;padding:0 18px}
+.dlg.wide .row{position:sticky;bottom:-28px;background:#fff;padding:12px 0 8px;margin-bottom:-8px}
 .b-big{height:64px;border-radius:16px;font-size:20px;font-weight:700;border:none}
 .b-sec{height:64px;border-radius:16px;font-size:20px;font-weight:600;border:2px solid #D5D2CB;background:#fff;color:var(--ink2)}
 .b-orange{background:var(--orange);color:#fff}
@@ -251,7 +300,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.5';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -263,6 +312,9 @@ const COLOR_ALIASES = {grey:'grey',gray:'grey',gris:'grey',blue:'blue',bleu:'blu
 const END_DELAY = 10000;     // retour automatique à la liste (ms)
 const TAP_GUARD = 450;       // anti double-appui après changement d'écran (ms)
 const SHUFFLE_MS = 1400;     // animation du tirage (ms)
+const MAX_TOPICS = 6, MIN_TOPICS = 2;
+const OLD_STEP1 = 'Say: "Code {code}. My name is … and I\'m in class {class}."';
+const NEW_STEP1 = 'Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."';
 
 const ICON = {
   help:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
@@ -284,7 +336,8 @@ function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function token(n){ const c='abcdefghjkmnpqrstuvwxyz23456789'; let s=''; for(let i=0;i<n;i++) s+=c[rnd(c.length)]; return s; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/!!(.+?)!!/g, '<strong class="red">$1</strong>'); }
+const plain = s => String(s ?? '').replace(/\*\*|!!/g, '');
 function clean(s){ return String(s ?? '').replace(/\t/g,' ').replace(/\s+/g,' ').trim(); }
 function now(){ return Date.now(); }
 function pad(n){ return String(n).padStart(2,'0'); }
@@ -301,7 +354,7 @@ function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 /* ---------------- état ---------------- */
 function defaultState(){
   return { v:1, settings:{ pinHash:null, email:'', ntfyTopic:'pupitre-'+token(14), timerMin:3 },
-    classes:[], sessions:[], passages:[], activeSessionId:null, flow:{screen:'list'}, outbox:[],
+    classes:[], sessions:[], passages:[], activeSessionId:null, flow:{screen:'list'}, outbox:[], step1v2:true,
     pinFails:0, pinLockUntil:0 };
 }
 let S;
@@ -323,11 +376,15 @@ function migrate(s){
   if(!s.flow || !s.flow.screen) s.flow = {screen:'list'};
   if(typeof s.pinFails !== 'number') s.pinFails = 0;
   if(typeof s.pinLockUntil !== 'number') s.pinLockUntil = 0;
-  for(const c of s.classes){ if(!Array.isArray(c.students)) c.students = []; if(!Array.isArray(c.topics)) c.topics = []; if(!c.testId) c.testId = 't' + uid(); if(!Array.isArray(c.archives)) c.archives = []; }
+  for(const c of s.classes){ if(!Array.isArray(c.students)) c.students = []; if(!Array.isArray(c.topics)) c.topics = []; if(!c.testId) c.testId = 't' + uid(); if(!Array.isArray(c.archives)) c.archives = []; if(c.mode !== 'choice') c.mode = 'draw'; }
   const cur = id => (s.classes.find(c => c.id === id) || {}).testId;
   for(const x of s.sessions){ if(!Array.isArray(x.helps)) x.helps = []; if(!x.testId) x.testId = cur(x.classId); }
-  for(const p of s.passages){ if(!Array.isArray(p.helps)) p.helps = []; if(!p.testId) p.testId = cur(p.classId); }
+  for(const p of s.passages){ if(!Array.isArray(p.helps)) p.helps = []; if(!p.testId) p.testId = cur(p.classId); if(p.how !== 'choice') p.how = 'draw'; }
   if(s.activeSessionId && !s.sessions.find(x => x.id === s.activeSessionId && !x.endedAt)) s.activeSessionId = null;
+  if(!s.step1v2){ // étape 1 : le sujet remplace la classe
+    for(const c of s.classes) for(const t of c.topics || []) for(const st of t.steps || []) if(st.text === OLD_STEP1) st.text = NEW_STEP1;
+    s.step1v2 = true;
+  }
   return s;
 }
 function save(){
@@ -341,10 +398,15 @@ const activeSession = () => S.activeSessionId ? S.sessions.find(x => x.id === S.
 // passages et séances d'un test (par défaut : le test en cours de la classe)
 const curTest = classId => (getClass(classId) || {}).testId;
 const passagesOf = (classId, testId = curTest(classId)) => S.passages.filter(p => p.classId === classId && p.testId === testId);
+const modeLabel = m => m === 'choice' ? 'choix de l’élève' : 'tirage au sort';
+const topicTxt = p => `Topic ${p.topic}${p.how === 'choice' ? ' (choisi)' : ''}`;
 function testUnit(cl, testId){ if(!cl) return ''; if(testId === cl.testId) return cl.unit || ''; const a = cl.archives.find(x => x.testId === testId); return a ? a.unit || '' : ''; }
 function testName(cl, testId){ const u = testUnit(cl, testId); if(u) return u; const ss = sessionsOf(cl.id, testId); return ss.length ? `Test du ${fmtShortDay(ss[0].startedAt)}` : 'Test sans titre'; }
 const studentName = (cl, sid) => (cl && cl.students.find(s => s.id === sid) || {}).name || '(élève supprimé)';
-function topicsValid(cl){ return cl && cl.topics.length === 2 && cl.topics.every(t => t.title && t.steps && t.steps.length); }
+function topicsValid(cl){ return !!cl && Array.isArray(cl.topics) && cl.topics.length >= MIN_TOPICS && cl.topics.length <= MAX_TOPICS && cl.topics.every(t => t.title && t.steps && t.steps.length); }
+function topicCounts(ps, n){ const c = Array(n).fill(0); for(const p of ps) if(p.topic >= 1 && p.topic <= n) c[p.topic - 1]++; return c; }
+function countsLabel(ps, n){ return topicCounts(ps, n).map((k, i) => `topic ${i+1} : ${k}`).join(' · '); }
+function testTopicCount(cl, testId){ if(!cl) return 2; const a = testId === cl.testId ? cl.topics : ((cl.archives.find(x => x.testId === testId) || {}).topics || cl.topics); const maxP = Math.max(0, ...passagesOf(cl.id, testId).map(p => p.topic)); return Math.max(MIN_TOPICS, a.length, maxP); }
 function sessionsOf(classId, testId = curTest(classId)){ return S.sessions.filter(x => x.classId === classId && x.testId === testId).sort((a,b) => a.startedAt - b.startedAt); }
 function sessionLabel(sess){
   const cl = getClass(sess.classId); const name = cl ? cl.name : '?';
@@ -364,10 +426,11 @@ function mixWhite(hex, k){ const n = parseInt(hex.slice(1),16); const r = n>>16,
 
 /* ---------------- tirage et code ---------------- */
 function drawTopic(classId){
-  const ps = passagesOf(classId); const n1 = ps.filter(p => p.topic === 1).length, n2 = ps.filter(p => p.topic === 2).length;
-  if(n1 - n2 >= 2) return 2;
-  if(n2 - n1 >= 2) return 1;
-  return rnd(2) + 1;
+  // tirage équilibré : jamais plus de 2 d'écart entre le topic le plus tiré et le moins tiré
+  const cl = getClass(classId); const n = Math.max(MIN_TOPICS, (cl && cl.topics.length) || MIN_TOPICS);
+  const c = topicCounts(passagesOf(classId), n); const min = Math.min(...c);
+  const cand = []; c.forEach((k, i) => { if(k - min < 2) cand.push(i + 1); });
+  return cand[rnd(cand.length)];
 }
 function codePool(){
   // nombres faciles à distinguer à l'oral : pas de 10-19 ni de dizaines rondes (thirteen/thirty, treize/seize…)
@@ -379,7 +442,7 @@ function newCode(classId){
   if(!pool.length){ pool = []; for(let n = 121; n <= 999; n++) if(n % 10 !== 0 && Math.floor(n/10) % 10 !== 1 && !used.has(n)) pool.push(n); }
   return pool[rnd(pool.length)];
 }
-function fill(text, ctx){ return String(text).replace(/\{code\}/gi, ctx.code ?? '').replace(/\{class\}|\{classe\}/gi, ctx.cls ?? '').replace(/\{name\}|\{nom\}/gi, ctx.name ?? ''); }
+function fill(text, ctx){ return String(text).replace(/\{topic\}|\{sujet\}/gi, ctx.topic ?? '').replace(/\{n\}|\{num\}/gi, ctx.num ?? '').replace(/\{code\}/gi, ctx.code ?? '').replace(/\{class\}|\{classe\}/gi, ctx.cls ?? '').replace(/\{name\}|\{nom\}/gi, ctx.name ?? '').replace(/([?!])(\*\*)?\./g, '$1$2'); }
 
 /* ---------------- envoi des notifications (ntfy) ---------------- */
 async function ntfyPost(msg, timeoutMs = 8000){
@@ -457,7 +520,8 @@ function afterRender(){
     const f = S.flow;
     if(f.screen === 'topic' && f.revealAt && now() < f.revealAt){
       const card = $('.shuffle-card span'); let k = 0;
-      timers.push(setInterval(() => { if(card) card.textContent = (k++ % 2) + 1; }, 110));
+      const nT = Math.max(MIN_TOPICS, (getClass((getPassage(f.passageId) || {}).classId) || {topics:[]}).topics.length);
+      timers.push(setInterval(() => { if(card) card.textContent = (k++ % nT) + 1; }, 110));
       timers.push(setTimeout(render, f.revealAt - now() + 20));
     }
     if(f.screen === 'speaking') { tickTimer(); timers.push(setInterval(tickTimer, 250)); }
@@ -471,9 +535,9 @@ function afterRender(){
 function tickTimer(){
   const p = getPassage(S.flow.passageId); if(!p || p.startAt == null) return;
   const el = now() - p.startAt, total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
-  const t = $('#tm'), b = $('#tmbar');
-  if(t) t.textContent = `${fmtTimer(el)} / ${fmtTimer(total)}`;
-  if(b) b.style.width = Math.min(100, el / total * 100) + '%';
+  const t = $('#tm'), r = $('#tmring');
+  if(t) t.textContent = fmtTimer(el);
+  if(r) r.setAttribute('stroke-dashoffset', (97.4 * (1 - Math.min(1, el / total))).toFixed(2));
 }
 
 /* ---------------- vues élève ---------------- */
@@ -485,6 +549,7 @@ function viewStudent(){
   let f = S.flow;
   // cohérence : un flux qui pointe vers un passage disparu revient à la liste
   if(f.screen !== 'list' && f.screen !== 'hello' && !getPassage(f.passageId)) { f = S.flow = {screen:'list'}; save(); }
+  if(f.screen === 'rechoose'){ const rp = getPassage(f.passageId); if(rp.startAt != null || rp.how !== 'choice') { f = S.flow = {screen:'topic', passageId: rp.id}; save(); } }
   if(f.screen === 'hello' && (!sess || !getClass(sess.classId) || !getClass(sess.classId).students.find(s => s.id === f.studentId))) { f = S.flow = {screen:'list'}; save(); }
   if(f.screen === 'list') return viewList(sess);
   if(f.screen === 'hello') return viewHello(sess, f);
@@ -493,6 +558,7 @@ function viewStudent(){
   if(f.screen === 'topic' && f.revealAt && now() < f.revealAt) return viewShuffle(cl, p);
   if(f.screen === 'topic' || f.screen === 'speaking') return viewTopic(cl, p, f.screen === 'speaking');
   if(f.screen === 'end') return viewEnd(cl, p);
+  if(f.screen === 'rechoose') return viewChoose(cl, studentName(cl, p.studentId), p);
   S.flow = {screen:'list'}; save(); return viewList(sess);
 }
 function viewList(sess){
@@ -518,6 +584,7 @@ function sFoot(txt){
 }
 function viewHello(sess, f){
   const cl = getClass(sess.classId); const st = cl.students.find(s => s.id === f.studentId);
+  if(cl.mode === 'choice') return viewChoose(cl, st.name, null);
   return `<div class="screen">${sHeader(`${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
   <main class="hello">
     <p class="hi">Bonjour</p>
@@ -527,19 +594,34 @@ function viewHello(sess, f){
     <button type="button" class="btn-back" data-action="notme">${ICON.back}Ce n'est pas moi</button>
   </main></div>`;
 }
+function viewChoose(cl, name, p){
+  const ctx = { code: p ? p.code : '', cls: cl.name, name };
+  const N = cl.topics.length;
+  const cards = cl.topics.map((_, i) => i + 1).map(n => { const t = cl.topics[n-1] || {title:'?', question:''}; const cur = p && p.topic === n;
+    return `<button type="button" class="tcard${cur ? ' cur' : ''}" data-action="choose" data-topic="${n}" aria-label="Choisir le topic ${n}${cur ? ' (choix actuel)' : ''}">
+      <span class="tc-head"><b>TOPIC</b><span class="tc-n">${n}</span>${cur ? `<span class="tc-cur">${ICON.check}Ton choix</span>` : ''}</span>
+      <span class="tc-body" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}<span class="tc-pick" lang="fr">${cur ? 'Garder ce topic' : p ? 'Prendre ce topic' : 'Je choisis ce topic'}</span></span></button>`; }).join('');
+  return `<div class="screen">${sHeader(p ? `${name} · ${cl.name}` : `${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
+  <main class="choose${N > 3 ? ' many' : ''}">
+    ${p ? '' : `<p class="hi">Bonjour</p><h1>${esc(name)}</h1>`}
+    ${p ? '' : '<p class="lead">Choisis ton topic.</p>'}
+    <div class="cards n${N}${p ? ' has-cur' : ''}">${cards}</div>
+    ${p ? '' : `<button type="button" class="btn-back" data-action="notme" style="margin-top:14px">${ICON.back}Ce n'est pas moi</button>`}
+  </main></div>`;
+}
 function viewShuffle(cl, p){
   return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`, false)}
   <main class="shuffle"><p>Tirage au sort…</p><div class="shuffle-card" aria-hidden="true"><b>TOPIC</b><span>1</span></div></main></div>`;
 }
 function viewTopic(cl, p, speaking){
   const t = cl.topics[p.topic - 1] || {title:'?', question:'', steps:[]};
-  const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId) };
+  const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId), topic: '**' + plain(t.title).replace(/[.\s]+$/, '') + '**', num: p.topic };
   const steps = t.steps.map((s, i) => { const [b, l] = colorOf(s.color); return `<li class="step"><span class="step-n" style="background:${l};border-left-color:${b}">${i+1}</span><span class="step-t"><span>${rich(fill(s.text, ctx))}</span></span><span class="step-b" style="background:${s.badge ? l : '#fff'}">${esc(fill(s.badge || '', ctx))}</span></li>`; }).join('');
   const total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
   const bottom = speaking
-    ? `<div class="timer" aria-hidden="true">${ICON.clock}<span id="tm">0:00 / ${fmtTimer(total)}</span><span class="bar"><i id="tmbar"></i></span></div>
+    ? `<div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring" id="tmring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg><span id="tm">0:00</span><span class="tm-total">/ ${fmtTimer(total)}</span></div>
        <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
-    : `<p>Commence par ton code et ton nom.</p><button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
+    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
   return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`)}
   <main class="t-main">
     <div class="t-row">
@@ -581,11 +663,35 @@ actions.notme = () => { if(S.flow.screen === 'hello') go({screen:'list'}); };
 actions.draw = () => {
   const f = S.flow; if(f.screen !== 'hello') return;
   const sess = activeSession(); if(!sess) return go({screen:'list'});
-  const cl = getClass(sess.classId);
+  const cl = getClass(sess.classId); if(cl.mode === 'choice') return render();
   if(passagesOf(cl.id).some(p => p.studentId === f.studentId)) return go({screen:'list'});
-  const p = { id: uid(), classId: cl.id, testId: sess.testId || cl.testId, studentId: f.studentId, sessionId: sess.id, code: newCode(cl.id), topic: drawTopic(cl.id), drawnAt: now(), startAt:null, endAt:null, helps:[] };
+  const p = { id: uid(), classId: cl.id, testId: sess.testId || cl.testId, studentId: f.studentId, sessionId: sess.id, code: newCode(cl.id), topic: drawTopic(cl.id), how:'draw', drawnAt: now(), startAt:null, endAt:null, helps:[] };
   S.passages.push(p);
   go({screen:'topic', passageId:p.id, revealAt: now() + SHUFFLE_MS});
+};
+actions.choose = el => {
+  const n = Number(el.dataset.topic);
+  const f = S.flow;
+  { const fp = f.passageId ? getPassage(f.passageId) : null; const sess = activeSession(); const ccl = fp ? getClass(fp.classId) : sess ? getClass(sess.classId) : null;
+    if(!ccl || !Number.isInteger(n) || n < 1 || n > ccl.topics.length) return; }
+  if(f.screen === 'hello'){
+    const sess = activeSession(); if(!sess) return go({screen:'list'});
+    const cl = getClass(sess.classId); if(cl.mode !== 'choice') return render();
+    if(passagesOf(cl.id).some(p => p.studentId === f.studentId)) return go({screen:'list'});
+    const p = { id: uid(), classId: cl.id, testId: sess.testId || cl.testId, studentId: f.studentId, sessionId: sess.id, code: newCode(cl.id), topic: n, how:'choice', changes: 0, drawnAt: now(), startAt:null, endAt:null, helps:[] };
+    S.passages.push(p);
+    return go({screen:'topic', passageId: p.id});
+  }
+  if(f.screen === 'rechoose'){
+    const p = getPassage(f.passageId); if(!p) return go({screen:'list'});
+    if(p.startAt == null && p.topic !== n){ p.topic = n; p.changes = (p.changes || 0) + 1; }
+    return go({screen:'topic', passageId: p.id});
+  }
+};
+actions['change-topic'] = () => {
+  const f = S.flow; if(f.screen !== 'topic') return;
+  const p = getPassage(f.passageId); if(!p || p.how !== 'choice' || p.startAt != null) return;
+  go({screen:'rechoose', passageId: p.id});
 };
 actions.start = () => {
   const f = S.flow; if(f.screen !== 'topic' || (f.revealAt && now() < f.revealAt)) return;
@@ -596,6 +702,7 @@ actions.start = () => {
 actions['finish-ask'] = () => {
   if(S.flow.screen !== 'speaking') return;
   modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Fin du passage">
+    <span class="ico" style="background:#F1F0EC;color:#262626">${ICON.flag.replace('width="28" height="28"','width="34" height="34"')}</span>
     <h2>Tu as vraiment terminé ?</h2>
     <div class="row"><button type="button" class="b-sec" data-action="modal-close">Non, je continue</button><button type="button" class="b-big b-dark" data-action="finish">Oui, j'ai terminé</button></div></div>`);
 };
@@ -605,7 +712,7 @@ actions.finish = () => {
   const p = getPassage(f.passageId); if(!p) return go({screen:'list'});
   if(p.endAt == null) p.endAt = now();
   const cl = getClass(p.classId); const r = audioRange(p);
-  enqueue('push', { title: `${cl.name} : ${studentName(cl, p.studentId)} a terminé`, message: `Code ${p.code} · Topic ${p.topic} · audio ${r.a} → ${r.b} (${fmtDur(p.endAt - p.startAt)})`, priority: 2, tags: ['white_check_mark'] });
+  enqueue('push', { title: `${cl.name} : ${studentName(cl, p.studentId)} a terminé`, message: `Code ${p.code} · ${topicTxt(p)} · audio ${r.a} → ${r.b} (${fmtDur(p.endAt - p.startAt)})`, priority: 2, tags: ['white_check_mark'] });
   go({screen:'end', passageId:p.id, until: now() + END_DELAY});
 };
 actions['end-ok'] = () => backToList();
@@ -730,10 +837,10 @@ actions['confirm-ok'] = () => { const fn = confirmBox.fn; confirmBox.fn = null; 
 function flowSummary(){
   const f = S.flow;
   if(f.screen === 'list') return '';
-  if(f.screen === 'hello'){ const sess = activeSession(); const cl = sess && getClass(sess.classId); return cl ? `${esc(studentName(cl, f.studentId))} a choisi son nom, sujet pas encore tiré` : ''; }
+  if(f.screen === 'hello'){ const sess = activeSession(); const cl = sess && getClass(sess.classId); return cl ? `${esc(studentName(cl, f.studentId))} a choisi son nom, topic pas encore ${cl.mode === 'choice' ? 'choisi' : 'tiré'}` : ''; }
   const p = getPassage(f.passageId); if(!p) return ''; const cl = getClass(p.classId);
-  const st = {topic:'sujet affiché, pas encore commencé', speaking:'en train de parler', end:'vient de terminer'}[f.screen] || '';
-  return `${esc(studentName(cl, p.studentId))} · topic ${p.topic} · ${st}`;
+  const st = {topic:'sujet affiché, pas encore commencé', rechoose:'change de topic', speaking:'en train de parler', end:'vient de terminer'}[f.screen] || '';
+  return `${esc(studentName(cl, p.studentId))} · ${topicTxt(p).toLowerCase()} · ${st}`;
 }
 function viewSession(){
   const sess = activeSession();
@@ -743,7 +850,7 @@ function viewSession(){
     const done = new Set(passagesOf(cl.id).map(p => p.studentId));
     const left = cl.students.filter(s => !done.has(s.id)).length;
     const fs = flowSummary();
-    const rows = ps.map(p => { const r = audioRange(p); return `<tr><td class="nm">${esc(studentName(cl, p.studentId))}</td><td class="cd">${p.code}</td><td>Topic ${p.topic}</td><td>${r ? `${r.a} → ${r.b ?? '…'}` : 'pas commencé'}</td><td>${p.endAt ? fmtDur(p.endAt - p.startAt) : p.startAt ? '<span class="tag live">En cours</span>' : '<span class="tag live">Sujet tiré</span>'}</td><td>${p.helps.length ? `<span class="tag help">Aide ${helpLabel(p.helps)}</span>` : ''}</td></tr>`; }).join('');
+    const rows = ps.map(p => { const r = audioRange(p); return `<tr><td class="nm">${esc(studentName(cl, p.studentId))}</td><td class="cd">${p.code}</td><td>${topicTxt(p)}</td><td>${r ? `${r.a} → ${r.b ?? '…'}` : 'pas commencé'}</td><td>${p.endAt ? fmtDur(p.endAt - p.startAt) : p.startAt ? '<span class="tag live">En cours</span>' : `<span class="tag live">${p.how === 'choice' ? 'Topic choisi' : 'Sujet tiré'}</span>`}</td><td>${p.helps.length ? `<span class="tag help">Aide ${helpLabel(p.helps)}</span>` : ''}</td></tr>`; }).join('');
     return `<h1>Séance en cours</h1>
     <section class="card live">
       <p style="font-size:18px;color:var(--ink)"><span class="dotlive"></span><strong>${esc(cl.name)}</strong> · ${fmtDay(sess.startedAt)} · top départ à <strong>${fmtClock(sess.startedAt)}</strong></p>
@@ -762,10 +869,10 @@ function viewSession(){
   if(!S.classes.length) reason = 'Crée d’abord une classe dans les réglages.';
   else if(!sel) reason = 'Choisis une classe.';
   else if(!sel.students.length) reason = 'Cette classe n’a pas encore d’élèves (Réglages).';
-  else if(!topicsValid(sel)) reason = 'Cette classe n’a pas encore ses deux topics (Réglages).';
+  else if(!topicsValid(sel)) reason = 'Cette classe n’a pas encore ses topics, au moins deux (Réglages).';
   const chips = S.classes.map(c => `<button type="button" class="chip ${sel && sel.id === c.id ? 'on' : ''}" data-action="start-class" data-id="${esc(c.id)}" aria-pressed="${sel && sel.id === c.id}">${esc(c.name)}</button>`).join('');
   let info = '';
-  if(sel){ const done = new Set(passagesOf(sel.id).map(p => p.studentId)); const n = sessionsOf(sel.id).length; info = `${esc(sel.name)}${sel.unit ? ' · ' + esc(sel.unit) : ''} · ${n ? (n+1) + 'e séance' : '1re séance'} · ${sel.students.filter(s => !done.has(s.id)).length} élève(s) pas encore passé(s)`; }
+  if(sel){ const done = new Set(passagesOf(sel.id).map(p => p.studentId)); const n = sessionsOf(sel.id).length; info = `${esc(sel.name)}${sel.unit ? ' · ' + esc(sel.unit) : ''} · ${n ? (n+1) + 'e séance' : '1re séance'} · ${modeLabel(sel.mode)} · ${sel.students.filter(s => !done.has(s.id)).length} élève(s) pas encore passé(s)`; }
   const fileName = sel ? `${sel.name} – ${fmtDay(now())}` : '';
   return `<h1>Démarrer une séance</h1>
   <section class="card stepcard"><span class="stepnum">1</span><div class="grow"><h2>Choisis la classe</h2>
@@ -805,7 +912,7 @@ function lineFor(cl, p){
   const range = r ? `${r.a} → ${r.b ?? 'pas terminé'}` : 'pas commencé';
   const dur = p.endAt && p.startAt ? ` (${fmtDur(p.endAt - p.startAt)})` : '';
   const help = p.helps.length ? ` · aide demandée à ${helpLabel(p.helps)}` : '';
-  return `• ${studentName(cl, p.studentId)} · code ${p.code} · topic ${p.topic} · ${range}${dur}${help}`;
+  return `• ${studentName(cl, p.studentId)} · code ${p.code} · ${topicTxt(p).toLowerCase()} · ${range}${dur}${help}`;
 }
 function sessionMail(sess){
   const cl = getClass(sess.classId); const unitTxt = testUnit(cl, sess.testId);
@@ -827,7 +934,7 @@ function classMail(cl, tid = cl.testId){
   const done = new Set(passagesOf(cl.id, tid).map(p => p.studentId));
   const missing = cl.students.filter(s => !done.has(s.id)).map(s => s.name);
   const ps = passagesOf(cl.id, tid);
-  lines.push(`Topic 1 : ${ps.filter(p => p.topic === 1).length} · Topic 2 : ${ps.filter(p => p.topic === 2).length}`);
+  lines.push(cap(countsLabel(ps, testTopicCount(cl, tid))));
   lines.push(missing.length ? `Pas encore passés (${missing.length}) : ${missing.join(', ')}` : 'Tous les élèves sont passés.');
   return { title: `Test oral ${cl.name}${unitTxt ? ' · ' + unitTxt : ''} – récapitulatif complet`, message: lines.join('\n'), tags: ['clipboard'] };
 }
@@ -850,14 +957,14 @@ function viewResults(){
     const p = byStudent.get(st.id);
     if(!p) return `<tr><td class="nm">${esc(st.name)}</td><td colspan="6"><span class="tag todo">Pas encore passé</span></td><td></td></tr>`;
     const r = audioRange(p); const se = getSession(p.sessionId);
-    const status = p.endAt ? '' : p.startAt ? '<span class="tag live">En train de parler</span>' : '<span class="tag live">Sujet tiré</span>';
-    return `<tr><td class="nm">${esc(st.name)}</td><td class="cd">${p.code}</td><td>Topic ${p.topic}</td><td>${se ? esc(fmtShortDay(se.startedAt)) + ' ' + fmtHM(se.startedAt) : '?'}</td>
+    const status = p.endAt ? '' : p.startAt ? '<span class="tag live">En train de parler</span>' : `<span class="tag live">${p.how === 'choice' ? 'Topic choisi' : 'Sujet tiré'}</span>`;
+    return `<tr><td class="nm">${esc(st.name)}</td><td class="cd">${p.code}</td><td>${topicTxt(p)}</td><td>${se ? esc(fmtShortDay(se.startedAt)) + ' ' + fmtHM(se.startedAt) : '?'}</td>
       <td>${r ? `${r.a} → ${r.b ?? '…'}` : '–'}</td><td>${p.endAt ? fmtDur(p.endAt - p.startAt) : status}</td><td>${p.helps.length ? `<span class="tag help">Aide ${helpLabel(p.helps)}</span>` : ''}</td>
       <td><button type="button" class="dots3" data-action="row-menu" data-id="${esc(p.id)}" aria-label="Options pour ${esc(st.name)}">···</button></td></tr>`;
   }).join('');
-  const n1 = ps.filter(p => p.topic === 1).length, n2 = ps.filter(p => p.topic === 2).length;
+  const countTxt = countsLabel(ps, testTopicCount(cl, tid));
   return `<div class="rowx"><span class="note">Classe</span><div class="chips">${chips}</div><span class="spacer"></span>
-    <span style="font-size:15px"><strong>${nDone} / ${cl.students.length}</strong> passés · ${sessionsOf(cl.id, tid).length} séance(s) · topic 1 : ${n1} · topic 2 : ${n2}</span></div>
+    <span style="font-size:15px"><strong>${nDone} / ${cl.students.length}</strong> passés · ${sessionsOf(cl.id, tid).length} séance(s) · ${countTxt}</span></div>
   ${testChips}${!isCur ? `<div class="warn">Test archivé : les élèves passent maintenant le test « ${esc(testName(cl, cl.testId))} ».</div>` : ''}
   ${live ? `<div class="card live" style="flex-direction:row;align-items:center;padding:12px 18px"><span><span class="dotlive"></span><strong>Séance en cours</strong> · ${fmtDay(sess.startedAt)} · top départ à ${fmtClock(sess.startedAt)}</span><span class="spacer"></span><button type="button" class="btn" data-action="tab" data-tab="seance">Voir la séance</button></div>` : ''}
   <div class="tablebox"><table class="res"><thead><tr><th>Élève</th><th>Code</th><th>Topic</th><th>Séance (fichier audio)</th><th>Dans l'audio</th><th>Durée</th><th>Remarque</th><th><span class="sr">Options</span></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -893,14 +1000,14 @@ actions['class-mail'] = () => {
 function csvCell(v){ v = String(v ?? ''); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
 actions['export-csv'] = () => {
   const cl = getClass(ui.resClassId); if(!cl) return; const tid = ui.resTestId || cl.testId;
-  const head = ['Élève','Code','Topic','Séance (fichier audio)','Top départ','Début dans l\'audio','Fin dans l\'audio','Durée','Heure de début','Aide demandée','Statut'];
+  const head = ['Élève','Code','Topic','Attribution','Séance (fichier audio)','Top départ','Début dans l\'audio','Fin dans l\'audio','Durée','Heure de début','Aide demandée','Statut'];
   const byStudent = new Map(passagesOf(cl.id, tid).map(p => [p.studentId, p]));
   const rows = [head];
   const all = [...cl.students.map(s => ({s, p: byStudent.get(s.id)})), ...passagesOf(cl.id, tid).filter(p => !cl.students.find(s => s.id === p.studentId)).map(p => ({s:{name:'(élève retiré)'}, p}))];
   for(const {s, p} of all){
-    if(!p){ rows.push([s.name,'','','','','','','','','','Pas encore passé']); continue; }
+    if(!p){ rows.push([s.name,'','','','','','','','','','','Pas encore passé']); continue; }
     const se = getSession(p.sessionId); const r = audioRange(p);
-    rows.push([s.name, p.code, p.topic, se ? sessionLabel(se) : '', se ? fmtClock(se.startedAt) : '', r ? r.a : '', r && r.b ? r.b : '', p.endAt && p.startAt ? fmtDur(p.endAt - p.startAt) : '', p.startAt ? fmtClock(p.startAt) : '', helpLabel(p.helps), p.endAt ? 'Terminé' : 'Pas terminé']);
+    rows.push([s.name, p.code, p.topic, p.how === 'choice' ? 'Choisi' + (p.changes ? ` (changé ${p.changes}×)` : '') : 'Tiré au sort', se ? sessionLabel(se) : '', se ? fmtClock(se.startedAt) : '', r ? r.a : '', r && r.b ? r.b : '', p.endAt && p.startAt ? fmtDur(p.endAt - p.startAt) : '', p.startAt ? fmtClock(p.startAt) : '', helpLabel(p.helps), p.endAt ? 'Terminé' : 'Pas terminé']);
   }
   const csv = '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
   const tu = testUnit(cl, tid).replace(/[\\/:*?"<>|]/g, '-');
@@ -923,7 +1030,7 @@ function download(blob, name){ const a = document.createElement('a'); a.href = U
 function viewSettings(){
   const cls = S.classes.map(c => {
     const ok = topicsValid(c);
-    return `<div class="classrow"><div class="grow" style="gap:2px"><b>${esc(c.name)}</b><span class="note">${esc(c.unit || 'Unité non renseignée')} · ${c.students.length} élève(s) · ${ok ? 'topics prêts' : '<span style="color:#B42318">topics manquants</span>'}${c.archives.length ? ' · ' + c.archives.length + ' test(s) archivé(s)' : ''}</span></div>
+    return `<div class="classrow"><div class="grow" style="gap:2px"><b>${esc(c.name)}</b><span class="note">${esc(c.unit || 'Unité non renseignée')} · ${c.students.length} élève(s) · ${modeLabel(c.mode)} · ${ok ? c.topics.length + ' topics prêts' : '<span style="color:#B42318">topics manquants</span>'}${c.archives.length ? ' · ' + c.archives.length + ' test(s) archivé(s)' : ''}</span></div>
       <button type="button" class="btn sm" data-action="new-test" data-id="${esc(c.id)}">Nouveau test</button><button type="button" class="btn sm" data-action="edit-class" data-id="${esc(c.id)}">Modifier</button></div>`;
   }).join('');
   const st = S.settings; const ob = S.outbox;
@@ -986,10 +1093,10 @@ actions['wipe-ok'] = () => { const v = ($('#wipe-in') || {}).value || ''; if(v.t
 
 /* ---- édition d'une classe ---- */
 function blankTopics(){ return [{title:'', question:'', steps:[]},{title:'', question:'', steps:[]}]; }
-actions['new-class'] = () => { ui.edit = { view:'class', id:null, dirty:false, draft:{ name:'', unit:'', studentsText:'', topics: blankTopics() } }; render(); };
+actions['new-class'] = () => { ui.edit = { view:'class', id:null, dirty:false, draft:{ name:'', unit:'', mode:'draw', studentsText:'', topics: blankTopics() } }; render(); };
 actions['edit-class'] = el => {
   const c = getClass(el.dataset.id); if(!c) return;
-  ui.edit = { view:'class', id:c.id, dirty:false, draft:{ name:c.name, unit:c.unit || '', studentsText: c.students.map(s => s.name).join('\n'), topics: JSON.parse(JSON.stringify(c.topics.length === 2 ? c.topics : blankTopics())) } };
+  ui.edit = { view:'class', id:c.id, dirty:false, draft:{ name:c.name, unit:c.unit || '', mode:c.mode || 'draw', studentsText: c.students.map(s => s.name).join('\n'), topics: JSON.parse(JSON.stringify(c.topics.length === 2 ? c.topics : blankTopics())) } };
   render();
 };
 actions['new-test'] = el => {
@@ -997,13 +1104,13 @@ actions['new-test'] = el => {
   const sess = activeSession();
   if(sess && sess.classId === c.id) return toast('Termine d’abord la séance en cours de cette classe.', true);
   const n = passagesOf(c.id).length;
-  const start = () => { ui.edit = { view:'class', id:c.id, newTest:true, dirty:true, draft:{ name:c.name, unit:'', studentsText: c.students.map(s => s.name).join('\n'), topics: blankTopics() } }; render(); };
+  const start = () => { ui.edit = { view:'class', id:c.id, newTest:true, dirty:true, draft:{ name:c.name, unit:'', mode:c.mode || 'draw', studentsText: c.students.map(s => s.name).join('\n'), topics: blankTopics() } }; render(); };
   if(!n) return toast('Le test actuel n’a encore aucun passage : modifie simplement l’unité et les topics de la classe.', true);
   start();
 };
 function viewClassEdit(){
   const d = ui.edit.draft; const n = parseNames(d.studentsText).length;
-  const tps = [0,1].map(i => { const t = d.topics[i]; return `<div class="mini-topic"><span class="tt">TOPIC ${i+1}</span><span class="mt" lang="en">${t.title ? rich(t.title) : '<em style="color:#B42318">pas encore défini</em>'}</span><span class="note">${t.steps.length} étape(s)</span></div>`; }).join('');
+  const tps = d.topics.map((_, i) => i).map(i => { const t = d.topics[i]; return `<div class="mini-topic"><span class="tt">TOPIC ${i+1}</span><span class="mt" lang="en">${t.title ? rich(t.title) : '<em style="color:#B42318">pas encore défini</em>'}</span><span class="note">${t.steps.length} étape(s)</span></div>`; }).join('');
   const cl0 = ui.edit.id ? getClass(ui.edit.id) : null;
   const nCur = cl0 ? passagesOf(cl0.id).length : 0;
   const banner = ui.edit.newTest
@@ -1020,7 +1127,9 @@ function viewClassEdit(){
     </section>
     <section class="card"><h2>Topics</h2>${tps}
       <div class="rowx"><button type="button" class="btn prim" data-action="paste-topics">Coller les topics préparés par Claude</button><button type="button" class="btn" data-action="manual-topics">Modifier à la main</button></div>
-      <p class="note">Le tirage et l'affichage utilisent exactement ces deux topics.</p>
+      <div style="border-top:1px solid #EDEFF2;padding-top:12px;display:flex;flex-direction:column;gap:8px"><h2>Attribution du topic</h2>
+        <div class="seg" role="group" aria-label="Attribution du topic"><button type="button" class="${d.mode !== 'choice' ? 'on' : ''}" data-action="set-mode" data-mode="draw" aria-pressed="${d.mode !== 'choice'}">Tirage au sort</button><button type="button" class="${d.mode === 'choice' ? 'on' : ''}" data-action="set-mode" data-mode="choice" aria-pressed="${d.mode === 'choice'}">Choix de l'élève</button></div>
+        <p class="note">${d.mode === 'choice' ? 'L’élève voit tous les topics (titre et question) et choisit. Il peut changer d’avis tant qu’il n’a pas touché « Je commence ».' : 'Tirage au sort équilibré entre les topics.'}</p></div>
     </section>
   </div>
   <div class="rowx">${ui.edit.id && !ui.edit.newTest ? `<button type="button" class="btn danger" data-action="delete-class">Supprimer la classe</button>` : ''}<span class="spacer"></span>
@@ -1042,6 +1151,7 @@ actions['edit-cancel'] = () => {
   if(ui.edit && ui.edit.dirty) return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.tab = 'reglages'; render(); });
   ui.edit = null; ui.tab = 'reglages'; render();
 };
+actions['set-mode'] = el => { syncDraft(); const m = el.dataset.mode === 'choice' ? 'choice' : 'draw'; if(ui.edit.draft.mode !== m){ ui.edit.draft.mode = m; ui.edit.dirty = true; } render(); };
 actions['class-save'] = () => {
   syncDraft(); const d = ui.edit.draft;
   const name = clean(d.name), unit = clean(d.unit), names = parseNames(d.studentsText);
@@ -1060,13 +1170,17 @@ actions['class-save'] = () => {
     if(!topicsValid({topics: d.topics})) return toast('Colle les deux nouveaux topics avant d’enregistrer.', true);
     const sess = activeSession(); if(sess && sess.classId === old.id) return toast('Termine d’abord la séance en cours de cette classe.', true);
   }
+  if(old && !ui.edit.newTest){
+    const used = Math.max(0, ...passagesOf(old.id).map(x => x.topic));
+    if(used > d.topics.length) return toast(`Des élèves ont déjà le topic ${used} dans ce test : garde au moins ${used} topics, ou crée un nouveau test.`, true);
+  }
   const doSave = () => {
     if(old && ui.edit.newTest){
       old.archives.push({ testId: old.testId, unit: old.unit || '', topics: old.topics, archivedAt: now() });
       old.testId = 't' + uid();
     }
-    if(old){ old.name = name; old.unit = unit; old.students = students; old.topics = d.topics; }
-    else S.classes.push({ id: uid(), name, unit, students, topics: d.topics, testId: 't' + uid(), archives: [], createdAt: now() });
+    if(old){ old.name = name; old.unit = unit; old.mode = d.mode === 'choice' ? 'choice' : 'draw'; old.students = students; old.topics = d.topics; }
+    else S.classes.push({ id: uid(), name, unit, mode: d.mode === 'choice' ? 'choice' : 'draw', students, topics: d.topics, testId: 't' + uid(), archives: [], createdAt: now() });
     const wasNew = ui.edit.newTest; save(); ui.edit = null; ui.tab = 'reglages'; render(); toast(wasNew ? 'Nouveau test prêt. L’ancien est archivé.' : 'Classe enregistrée.');
   };
   if(removedWithPassage.length) return confirmBox('Retirer des élèves déjà passés ?', `${removedWithPassage.map(s => esc(s.name)).join(', ')} ne sont plus dans la liste. Leurs passages restent dans l'export, marqués « élève retiré ».`, 'Enregistrer quand même', 'b-dark', doSave);
@@ -1214,20 +1328,20 @@ actions['map-add'] = () => applyMapped(false);
 /* ---- topics : collage du bloc préparé par Claude ---- */
 const TOPIC_EXAMPLE = `TOPIC 1: My town in 2050 – a better place to live?
 QUESTION: What will your town be like in 2050? Will it be better for teenagers?
-[grey] Say: "Code {code}. My name is … and I'm in class {class}." | MUST!
+[grey] Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}." | MUST!
 [blue] Your village / town **today**: one good thing and one big problem. | 1 + 1
 [green] Predictions about your town in 2050 with **will / won't**. | × 4
 
 TOPIC 2: Our planet in 2050 – what will change?
 QUESTION: How will our planet change by 2050?
-[grey] Say: "Code {code}. My name is … and I'm in class {class}." | MUST!
+[grey] Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}." | MUST!
 …`;
 function parseTopics(text){
   const topics = [], errors = []; let cur = null;
   String(text || '').split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim(); if(!line || line === '…' || line === '...') return;
     let m;
-    if((m = line.match(/^#*\s*TOPIC\s*([12])\s*[:.\-–]\s*(.+)$/i))){ cur = { n:Number(m[1]), title:m[2].trim(), question:'', steps:[] }; topics.push(cur); return; }
+    if((m = line.match(/^#*\s*TOPIC\s*(\d+)\s*[:.\-–]\s*(.+)$/i))){ cur = { n:Number(m[1]), title:m[2].trim(), question:'', steps:[] }; topics.push(cur); return; }
     if(!cur){ errors.push(`Ligne ${i+1} : écris d'abord « TOPIC 1: titre ».`); return; }
     if((m = line.match(/^(QUESTION|Q)\s*[:.]\s*(.+)$/i))){ cur.question = m[2].trim(); return; }
     if((m = line.match(/^[-•*]?\s*\[\s*([^\]]+?)\s*\]\s*(.+)$/))){
@@ -1239,10 +1353,15 @@ function parseTopics(text){
     }
     errors.push(`Ligne ${i+1} non comprise : « ${line.slice(0, 50)} ».`);
   });
-  const t1 = topics.filter(t => t.n === 1), t2 = topics.filter(t => t.n === 2);
-  if(t1.length !== 1 || t2.length !== 1) errors.push('Il faut exactement un TOPIC 1 et un TOPIC 2.');
+  const nums = topics.map(t => t.n);
+  const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
+  if(dup.length) errors.push(`TOPIC ${dup[0]} apparaît deux fois.`);
+  if(topics.length < MIN_TOPICS) errors.push('Il faut au moins deux topics (TOPIC 1 et TOPIC 2).');
+  if(topics.length > MAX_TOPICS) errors.push(`Six topics au maximum (le bloc en contient ${topics.length}).`);
+  const sorted = [...new Set(nums)].sort((a, b) => a - b);
+  if(!dup.length && sorted.some((n, i) => n !== i + 1)) errors.push(`Les topics doivent être numérotés 1, 2, 3… sans trou (trouvé : ${sorted.join(', ')}).`);
   for(const t of topics) if(!t.steps.length) errors.push(`TOPIC ${t.n} n'a aucune étape.`);
-  const result = t1.length === 1 && t2.length === 1 ? [t1[0], t2[0]].map(t => ({ title:t.title, question:t.question, steps:t.steps })) : null;
+  const result = errors.length ? null : topics.slice().sort((a, b) => a.n - b.n).map(t => ({ title:t.title, question:t.question, steps:t.steps }));
   return { topics: result, errors };
 }
 actions['paste-topics'] = () => { syncDraft(); pasteState.text = ''; renderPaste(); };
@@ -1254,7 +1373,7 @@ function renderPaste(result){
     else preview = result.topics.map((t, i) => `<div><strong>TOPIC ${i+1} · ${rich(t.title)}</strong><div class="preview-steps">${t.steps.map(s => `<div><span class="swatch" style="background:${colorOf(s.color)[0]}"></span>${rich(s.text)}${s.badge ? ' <strong>· ' + esc(s.badge) + '</strong>' : ''}</div>`).join('')}</div></div>`).join('');
   }
   modal(`<div class="dlg wide" role="dialog" aria-modal="true" aria-label="Coller les topics"><h2>Coller les topics</h2>
-    <p>Colle le bloc préparé par Claude avec ta feuille de route. Forme attendue :</p><pre class="code">${esc(TOPIC_EXAMPLE)}</pre>
+    <p>Colle le bloc préparé par Claude avec ta feuille de route. Forme attendue (de 2 à 6 topics : TOPIC 3, TOPIC 4… sur le même modèle) :</p><pre class="code">${esc(TOPIC_EXAMPLE)}</pre>
     <label class="f">Bloc à coller<textarea id="paste-in" rows="8" spellcheck="false" autocapitalize="off">${esc(pasteState.text)}</textarea></label>
     ${preview}
     <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-sec" data-action="paste-check">Vérifier</button><button type="button" class="b-big b-blue" data-action="paste-use" ${result && !result.errors.length ? '' : 'disabled style="opacity:.45"'}>Utiliser ces topics</button></div></div>`);
@@ -1271,10 +1390,10 @@ actions['manual-topics'] = () => { syncDraft(); ui.edit.tdraft = JSON.parse(JSON
 function viewTopicEdit(){
   const T = ui.edit.tdraft;
   const colorSel = (c, i, j) => `<select data-input="tedit" data-change="tedit" data-k="color" data-t="${i}" data-s="${j}" aria-label="Couleur">${Object.entries(PALETTE).map(([k, v]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${v[2]}</option>`).join('')}${PALETTE[c] ? '' : `<option value="${esc(c)}" selected>${esc(c)}</option>`}</select>`;
-  const block = (t, i) => `<section class="card"><div class="rowx"><span class="mini-topic" style="padding:0;background:none"><span class="tt">TOPIC ${i+1}</span></span></div>
+  const block = (t, i) => `<section class="card"><div class="rowx"><span class="mini-topic" style="padding:0;background:none"><span class="tt">TOPIC ${i+1}</span></span><span class="spacer"></span><button type="button" class="btn sm danger" data-action="t-del" data-t="${i}" ${T.length <= MIN_TOPICS ? 'disabled' : ''}>Supprimer ce topic</button></div>
     <label class="f">Titre (en anglais)<input type="text" value="${esc(t.title)}" data-input="tedit" data-k="title" data-t="${i}" spellcheck="false"></label>
     <label class="f">Question (facultatif)<input type="text" value="${esc(t.question)}" data-input="tedit" data-k="question" data-t="${i}" spellcheck="false"></label>
-    <span class="note">Étapes · **gras** possible · {code} et {class} sont remplacés automatiquement</span>
+    <span class="note">Étapes · **gras** · !!rouge!! · {code} et {topic} sont remplacés automatiquement</span>
     ${t.steps.map((s, j) => `<div class="ed-step"><div style="display:flex;align-items:center;gap:6px"><span class="swatch" style="background:${colorOf(s.color)[0]};width:18px;height:46px;margin:0;border-radius:6px"></span>${colorSel(s.color, i, j)}</div>
       <input class="inp" type="text" value="${esc(s.text)}" data-input="tedit" data-k="text" data-t="${i}" data-s="${j}" aria-label="Texte de l'étape ${j+1}" spellcheck="false">
       <input class="inp" type="text" value="${esc(s.badge)}" data-input="tedit" data-k="badge" data-t="${i}" data-s="${j}" aria-label="Pastille" placeholder="× 2">
@@ -1282,7 +1401,7 @@ function viewTopicEdit(){
     <div><button type="button" class="btn sm" data-action="st-add" data-t="${i}">+ Ajouter une étape</button></div></section>`;
   return `<div class="rowx"><button type="button" class="btn sm" data-action="edit-cancel">${ICON.back} Retour</button><h1 style="margin:0">Topics de la classe</h1><span class="spacer"></span><button type="button" class="btn prim" data-action="topics-ok">Valider les topics</button></div>
     ${T.map(block).join('')}
-    <div class="rowx"><span class="spacer"></span><button type="button" class="btn" data-action="edit-cancel">Annuler</button><button type="button" class="btn prim" data-action="topics-ok">Valider les topics</button></div>`;
+    <div class="rowx"><button type="button" class="btn" data-action="t-add" ${T.length >= MAX_TOPICS ? 'disabled' : ''}>+ Ajouter un topic</button><span class="note">${T.length} topics · de 2 à 6</span><span class="spacer"></span><button type="button" class="btn" data-action="edit-cancel">Annuler</button><button type="button" class="btn prim" data-action="topics-ok">Valider les topics</button></div>`;
 }
 function readTopicForm(){
   const T = ui.edit && ui.edit.tdraft; if(!T) return;
@@ -1292,6 +1411,9 @@ function readTopicForm(){
     else t[el.dataset.k] = el.value;
   });
 }
+actions['t-add'] = () => { readTopicForm(); const T = ui.edit.tdraft; if(T.length >= MAX_TOPICS) return; T.push({title:'', question:'', steps:[{color:'grey', text:'Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."', badge:'MUST!'}]}); ui.edit.tdirty = true; render(); };
+actions['t-del'] = el => { readTopicForm(); const T = ui.edit.tdraft; const i = Number(el.dataset.t); if(T.length <= MIN_TOPICS) return;
+  confirmBox(`Supprimer le topic ${i+1} ?`, 'Les topics suivants seront renumérotés.', 'Supprimer', 'b-red', () => { T.splice(i, 1); ui.edit.tdirty = true; render(); }); };
 actions['st-add'] = el => { readTopicForm(); ui.edit.tdraft[Number(el.dataset.t)].steps.push({color:'grey', text:'', badge:''}); ui.edit.tdirty = true; render(); };
 actions['st-del'] = el => { readTopicForm(); ui.edit.tdraft[Number(el.dataset.t)].steps.splice(Number(el.dataset.s), 1); ui.edit.tdirty = true; render(); };
 actions['st-up'] = el => { readTopicForm(); const a = ui.edit.tdraft[Number(el.dataset.t)].steps, j = Number(el.dataset.s); if(j > 0) [a[j-1], a[j]] = [a[j], a[j-1]]; render(); };
@@ -1301,6 +1423,7 @@ actions['topics-ok'] = () => {
   for(const t of T){ t.title = clean(t.title); t.question = clean(t.question); t.steps = t.steps.map(s => ({color:s.color, text:clean(s.text), badge:clean(s.badge)})).filter(s => s.text); }
   const bad = T.findIndex(t => !t.title || !t.steps.length);
   if(bad >= 0) return toast(`Le topic ${bad+1} doit avoir un titre et au moins une étape.`, true);
+  if(T.length < MIN_TOPICS || T.length > MAX_TOPICS) return toast('Il faut entre 2 et 6 topics.', true);
   ui.edit.draft.topics = T; ui.edit.tdraft = null; ui.edit.view = 'class'; ui.edit.dirty = true; render(); toast("Topics validés. N'oublie pas d'enregistrer la classe.");
 };
 

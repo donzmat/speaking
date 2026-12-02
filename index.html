@@ -177,6 +177,10 @@ body.admin,body.admin .screen{background:var(--abg)}
 .t-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .t-bottom p{margin:0;font-size:16px;color:var(--muted)}
 .btn-go{height:76px;padding:0 44px;border-radius:20px;border:none;background:var(--green);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 var(--green-d)}
+.btn-go{position:relative;overflow:hidden}
+.btn-go .cd-fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(255,255,255,.16);transform-origin:left center;pointer-events:none}
+.btn-go .cd-lbl{position:relative;display:flex;align-items:center;gap:14px}
+.btn-go .cd-num{position:relative;min-width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.95);color:var(--green-d);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;margin-left:4px}
 .btn-go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
 .btn-stop{height:76px;padding:0 44px;border-radius:20px;border:none;background:#262626;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #000}
 .btn-stop:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
@@ -337,7 +341,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -350,7 +354,8 @@ const END_DELAY = 10000;     // retour automatique à la liste (ms)
 const TAP_GUARD = 450;       // anti double-appui après changement d'écran (ms)
 const SHUFFLE_MS = 1400;     // animation du tirage (ms)
 const MAX_TOPICS = 6, MIN_TOPICS = 2;
-const MIN_TALK_MS = 2 * 60000;   // en dessous : avertissement en rouge à la fin
+const MIN_TALK_MS = 2 * 60000;
+const AUTO_START_MS = 10000;   // compte à rebours avant le démarrage automatique   // en dessous : avertissement en rouge à la fin
 const OLD_STEP1 = 'Say: "Code {code}. My name is … and I\'m in class {class}."';
 const NEW_STEP1 = 'Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."';
 
@@ -580,6 +585,24 @@ function afterRender(){
       timers.push(setInterval(() => { if(card) card.textContent = (k++ % nT) + 1; }, 110));
       timers.push(setTimeout(render, f.revealAt - now() + 20));
     }
+    if(f.screen === 'topic' && !(f.revealAt && now() < f.revealAt)){
+      const p = getPassage(f.passageId);
+      if(p && p.startAt == null){
+        if(!f.autoAt){ f.autoAt = now() + AUTO_START_MS; save(); }
+        let last = now();
+        const cd = () => {
+          const t = now(), dt = t - last; last = t;
+          if($('#modal').classList.contains('on')){ S.flow.autoAt += dt; return; }   // en pause pendant une fenêtre
+          const left = S.flow.autoAt - t;
+          if(left <= 0){ autoStart(); return; }
+          const n = $('#cdnum'), fl = $('#cdfill');
+          if(n) n.textContent = Math.ceil(left / 1000);
+          if(fl) fl.style.transform = `scaleX(${Math.max(0, Math.min(1, left / AUTO_START_MS))})`;
+        };
+        cd(); timers.push(setInterval(cd, 100));
+        timers.push(setInterval(() => save(), 1000));
+      }
+    }
     if(f.screen === 'speaking') { tickTimer(); timers.push(setInterval(tickTimer, 250)); }
     if(f.screen === 'end'){
       const tick = () => { const left = Math.ceil((f.until - now())/1000); const el = $('#endcount'); if(left <= 0){ backToList(); return; } if(el) el.textContent = `Retour à la liste des noms dans ${left} s`; };
@@ -681,7 +704,7 @@ function viewTopic(cl, p, speaking){
       <div class="t-title" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}</div>
       <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
     </div>
-    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes, puis touche <strong>Je commence</strong> au moment où tu commences à parler.'}</p>
+    <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes. Le chronomètre démarre tout seul à la fin du compte à rebours, ou dès que tu touches <strong>Je commence</strong>.'}</p>
     <ol class="steps${t.steps.length > 8 ? ' dense' : ''}" lang="en">${steps}</ol>
     <div class="t-bottom">${bottom}</div>
   </main></div>`;
@@ -691,7 +714,7 @@ function bottomBar(p, speaking){
   return speaking
     ? `<div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring" id="tmring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg><span id="tm">0:00</span><span class="tm-total">/ ${fmtTimer(total)}</span></div>
        <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
-    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
+    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start" aria-label="Je commence"><span class="cd-fill" id="cdfill"></span><span class="cd-lbl">${ICON.mic}Je commence</span><span class="cd-num" id="cdnum" aria-hidden="true">${Math.round(AUTO_START_MS / 1000)}</span></button>`;
 }
 function viewTopicSolo(cl, p, t, speaking){
   const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId), topic: '**' + plain(t.title).replace(/[.\s]+$/, '') + '**', num: p.topic };
@@ -707,7 +730,7 @@ function viewTopicSolo(cl, p, t, speaking){
           <p lang="en">${rich(fill('"Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."', ctx).replace(/([?!])(<\/strong>)?\./g, '$1$2'))}</p></div>
         <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
       </div>
-      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Quand tu es prêt, touche <strong>Je commence</strong> et commence à parler.'}</p>
+      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Le chronomètre démarre tout seul à la fin du compte à rebours, ou dès que tu touches <strong>Je commence</strong>.'}</p>
     </div>
     <div class="t-bottom">${bottomBar(p, speaking)}</div>
   </main></div>`;
@@ -777,6 +800,13 @@ actions.start = () => {
   if(p.startAt == null) p.startAt = now();
   go({screen:'speaking', passageId:p.id});
 };
+function autoStart(){
+  const f = S.flow; if(f.screen !== 'topic' || ui.mode !== 'student') return;
+  const p = getPassage(f.passageId); if(!p) return;
+  if(p.startAt == null) p.startAt = now();
+  p.autoStarted = true;
+  go({screen:'speaking', passageId:p.id});
+}
 actions['finish-ask'] = () => {
   if(S.flow.screen !== 'speaking') return;
   const p = getPassage(S.flow.passageId); if(!p || p.startAt == null) return;
@@ -906,7 +936,9 @@ function viewAdmin(){
 actions.tab = el => { if(ui.edit && ui.edit.dirty){ return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); }); } ui.edit = null; ui.tab = el.dataset.tab; if(ui.tab === 'classes') ui.resTestId = null; render(); };
 actions['to-student'] = () => {
   if(ui.edit && ui.edit.dirty) return confirmBox('Quitter sans enregistrer ?', 'Les modifications de la classe seront perdues.', 'Quitter', 'b-red', () => { ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; render(); });
-  ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; $('#toast').className = ''; render();
+  ui.edit = null; ui.mode = 'student'; guardUntil = now() + TAP_GUARD; $('#toast').className = '';
+  if(S.flow.screen === 'topic'){ delete S.flow.autoAt; save(); }   // le compte à rebours repart de 10 s
+  render();
 };
 function confirmBox(title, text, okLabel, okClass, fn){
   confirmBox.fn = fn;

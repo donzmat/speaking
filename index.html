@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
+  --gutter:max(36px, calc((100vw - 1240px) / 2));
   --ink:#1F2328; --ink2:#3D444D; --muted:#57606A; --faint:#6B7178;
   --bg:#F6F5F2; --abg:#EEF1F5; --line:#E3E1DC; --aline:#DDE2E8;
   --blue:#1D4E89; --blue-d:#12355F; --blue-l:#E6EDF6;
@@ -31,6 +32,7 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 button{cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default}
 #app{height:100%}
+@media (max-height:600px){html,body,#app{height:auto;min-height:100%}.screen{min-height:100vh;height:auto}.names,.steps,.a-main{overflow:visible}}
 .screen{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.student{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.student .screen{background:var(--bg)}
@@ -38,7 +40,7 @@ body.admin,body.admin .screen{background:var(--abg)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- student header ---------- */
-.s-head{flex:none;height:76px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);gap:16px}
+.s-head{flex:none;height:76px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);gap:16px}
 .s-brand{display:flex;align-items:center;gap:14px;min-width:0}
 .badge-test{flex:none;background:var(--topic);color:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px;letter-spacing:.5px}
 .s-title{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -46,7 +48,7 @@ body.admin,body.admin .screen{background:var(--abg)}
 .btn-help:active{background:#FFE2CC}
 
 /* ---------- list ---------- */
-.s-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:28px 44px 0;gap:20px}
+.s-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:28px var(--gutter) 0;gap:20px}
 .s-titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .s-titlerow h1{margin:0;font-size:38px;font-weight:700}
 .s-titlerow p{margin:0;font-size:17px;color:var(--muted)}
@@ -57,7 +59,7 @@ body.admin,body.admin .screen{background:var(--abg)}
 .name.long{font-size:clamp(15px,1.35vw,18px)}
 .name:active{background:#F0EEE9}
 .name.done{border:2px dashed #CFCCC5;background:#EDECE8;color:var(--faint);font-weight:500;box-shadow:none}
-.s-foot{flex:none;height:60px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--faint);font-size:14px}
+.s-foot{flex:none;height:60px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--faint);font-size:14px}
 .btn-lock{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:none;background:transparent;color:var(--faint);font-size:14px}
 .allDone{background:var(--green-l);color:var(--green-d);border-radius:14px;padding:14px 18px;font-size:18px;font-weight:600}
 .s-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 60px}
@@ -65,21 +67,30 @@ body.admin,body.admin .screen{background:var(--abg)}
 .s-empty p{margin:0;font-size:19px;color:var(--ink2)}
 
 /* ---------- hello ---------- */
-.hello{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 60px;text-align:center}
-.hello .hi{margin:0;font-size:24px;color:var(--muted)}
-.hello h1{margin:0;font-size:60px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
-.hello .lead{margin:6px 0 24px;font-size:21px;color:var(--ink2);max-width:640px;line-height:1.5}
+.hello{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px var(--gutter);text-align:center}
+.greet{display:flex;flex-direction:column;align-items:center;gap:2px}
+.greet .wave{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:64px;line-height:1.1;display:inline-block;transform-origin:70% 75%;animation:wave 1.8s ease-in-out .3s 2}
+.greet .hello-word{font-size:clamp(44px,5.2vw,68px);font-weight:300;line-height:1.08;letter-spacing:-.5px;background:linear-gradient(92deg,#1D4E89 0%,#3D7CC9 38%,#2F9E7A 72%,#E0A21B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
+.greet .who{font-size:clamp(46px,5.6vw,74px);font-weight:700;line-height:1.08;overflow-wrap:anywhere;color:var(--ink)}
+.greet.inline{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 16px}
+.greet.inline .wave{font-size:clamp(36px,3.8vw,50px);align-self:center}
+.greet.inline .hello-word{font-size:clamp(34px,3.8vw,50px)}
+.greet.inline .who{font-size:clamp(36px,4vw,52px)}
+.choose.many .greet.inline .wave,.choose.many .greet.inline .hello-word,.choose.many .greet.inline .who{font-size:34px}
+@keyframes wave{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(9deg)}}
+.hello h1{margin:0}
+.choose h1.greet{margin:0}
+.hello .lead{margin:10px 0 22px;font-size:21px;color:var(--ink2);max-width:640px;line-height:1.5}
+.hello>*,.choose>*{flex:none}
 .btn-draw{width:min(560px,90%);height:150px;border-radius:28px;border:none;background:var(--blue);color:#fff;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:22px;box-shadow:0 8px 0 var(--blue-d)}
 .btn-draw:active{transform:translateY(4px);box-shadow:0 4px 0 var(--blue-d)}
 .btn-back{margin-top:30px;height:52px;padding:0 24px;border-radius:26px;border:2px solid #D5D2CB;background:#fff;color:var(--ink2);font-size:18px;font-weight:500;display:flex;align-items:center;gap:10px}
 
 /* ---------- choix du topic ---------- */
-.choose{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 44px 20px;text-align:center}
-.choose .hi{margin:0;font-size:20px;color:var(--muted)}
-.choose h1{margin:0;font-size:44px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.choose{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px var(--gutter) 20px;text-align:center}
 .choose .lead{margin:2px 0 8px;font-size:21px;color:var(--ink2)}
-.cards{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.cards.n3,.cards.n5,.cards.n6{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cards{width:100%;max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.cards.n3,.cards.n5,.cards.n6{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1240px}
 .cards.n4,.cards.n5,.cards.n6{gap:16px}
 .cards.n3 .tcard{min-height:clamp(220px,36vh,320px)}
 .cards.n4 .tcard,.cards.n5 .tcard,.cards.n6 .tcard{min-height:0}
@@ -93,8 +104,7 @@ body.admin,body.admin .screen{background:var(--abg)}
 .cards.has-cur.n4 .tcard:not(.cur) .tc-pick,.cards.has-cur.n5 .tcard:not(.cur) .tc-pick,.cards.has-cur.n6 .tcard:not(.cur) .tc-pick{padding:6px 12px}
 .cards.n4 .tc-cur,.cards.n5 .tc-cur,.cards.n6 .tc-cur{font-size:15px;padding:5px 12px 5px 8px}
 .choose.many{gap:10px;padding-top:10px}
-.choose.many h1{font-size:34px}
-.tcard{position:relative;min-height:clamp(230px,38vh,340px);border-radius:22px;border:3px solid #D5D2CB;background:#fff;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;box-shadow:0 6px 0 #D5D2CB}
+.tcard{position:relative;min-height:clamp(210px,34vh,300px);border-radius:22px;border:3px solid #D5D2CB;background:#fff;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;box-shadow:0 6px 0 #D5D2CB}
 .tcard:active{transform:translateY(3px);box-shadow:0 3px 0 #D5D2CB}
 .tcard .tc-head{display:flex;align-items:center;gap:12px;background:var(--topic);color:#fff;padding:14px 20px}
 .tcard .tc-head b{font-size:16px;letter-spacing:1px}
@@ -120,13 +130,28 @@ body.admin,body.admin .screen{background:var(--abg)}
 /* ---------- shuffle ---------- */
 .shuffle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
 .shuffle p{margin:0;font-size:22px;color:var(--muted)}
-.shuffle-card{width:300px;height:190px;border-radius:24px;background:var(--topic);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 0 #262626;animation:wob .24s infinite alternate ease-in-out}
+.shuffle-card{width:300px;min-height:190px;padding:22px 0;gap:6px;border-radius:24px;background:var(--topic);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 0 #262626;animation:wob .24s infinite alternate ease-in-out}
 .shuffle-card b{font-size:20px;letter-spacing:2px}
 .shuffle-card span{font-size:96px;font-weight:700;line-height:1}
 @keyframes wob{from{transform:rotate(-3deg) scale(.98)}to{transform:rotate(3deg) scale(1.02)}}
 
 /* ---------- topic ---------- */
-.t-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:18px 36px 18px}
+.t-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:18px var(--gutter) 18px}
+.t-main.solo{justify-content:space-between}
+.solo-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;width:100%;max-width:980px;margin:0 auto}
+.solo-topic{display:flex;gap:18px;align-items:stretch}
+.solo-topic .t-num{width:140px;min-height:150px;border-radius:20px}
+.solo-topic .t-num span{font-size:68px}
+.solo-title{flex:1;min-width:0;border-radius:20px;background:var(--topic-l);padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.solo-title b{font-size:clamp(28px,3vw,40px);line-height:1.15}
+.solo-title i{font-size:clamp(18px,1.8vw,23px);color:var(--ink2);line-height:1.35}
+.solo-start{display:flex;gap:18px;align-items:stretch}
+.solo-say{flex:1;min-width:0;background:#fff;border-radius:20px;border-left:8px solid #A6A6A6;padding:18px 24px;display:flex;flex-direction:column;gap:6px}
+.solo-label{font-size:15px;font-weight:600;color:var(--muted)}
+.solo-say p{margin:0;font-size:clamp(19px,1.9vw,24px);line-height:1.4}
+.solo-say .red{color:#C0392B}
+.solo-start .t-code{width:150px;border-radius:20px}
+.solo-hint{text-align:center}
 .t-row{flex:none;display:flex;gap:14px;min-height:100px}
 .t-num{width:116px;flex:none;border-radius:14px;background:var(--topic);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .t-num b{font-size:15px;letter-spacing:1px}
@@ -139,10 +164,15 @@ body.admin,body.admin .screen{background:var(--abg)}
 .t-code span{font-size:50px;font-weight:700;line-height:1}
 .t-hint{flex:none;margin:0;font-size:17px;color:var(--ink2)}
 .steps{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
-.step{flex:1 1 0;min-height:44px;max-height:84px;display:flex;align-items:stretch;background:#fff;border-radius:10px;overflow:hidden}
+.step{flex:1 0 auto;min-height:44px;max-height:84px;display:flex;align-items:stretch;background:#fff;border-radius:10px;overflow:hidden}
+@media (max-height:790px){.s-head{height:66px}.t-main{gap:9px;padding-top:12px;padding-bottom:12px}.t-row{min-height:86px}.t-num span,.t-code span{font-size:44px}.steps{gap:4px}.step{min-height:40px}.btn-go,.btn-stop{height:66px;font-size:26px}.t-hint{font-size:16px}}
+.steps.dense{gap:4px}
+.steps.dense .step{min-height:38px}
+.steps.dense .step-t{font-size:clamp(15px,min(1.4vw,2.1vh),20px);padding:3px 16px;line-height:1.22}
+.steps.dense .step-n{font-size:18px}
 .step-n{width:54px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border-left:7px solid}
 .step-t .red,.preview-steps .red{color:#C0392B}
-.step-t{flex:1;min-width:0;display:flex;align-items:center;padding:4px 18px;font-size:clamp(17px,1.55vw,22px);line-height:1.3}
+.step-t{flex:1;min-width:0;display:flex;align-items:center;padding:5px 18px;font-size:clamp(16px,min(1.55vw,2.35vh),22px);line-height:1.28}
 .step-b{width:clamp(100px,9vw,130px);flex:none;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.45vw,20px);font-weight:700;text-align:center;padding:0 6px}
 .t-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .t-bottom p{margin:0;font-size:16px;color:var(--muted)}
@@ -174,7 +204,12 @@ body.admin,body.admin .screen{background:var(--abg)}
 .dlg{width:min(500px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:32px 34px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .dlg.wide{width:min(820px,100%);align-items:stretch;text-align:left}
 .dlg>*{flex-shrink:0}
-.dlg h2{margin:0;font-size:27px;font-weight:700}
+.dlg h2{margin:0;font-size:27px;font-weight:700;line-height:1.3}
+.dlg.short{box-shadow:0 0 0 4px #B42318}
+.dlg .t-lead{margin:0;font-size:19px;color:var(--ink2)}
+.dlg .t-big{font-size:44px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dlg.short h2,.dlg.short .t-lead,.dlg.short .t-big{color:#B42318}
+.nowrap{white-space:nowrap}
 .dlg p{margin:0;font-size:17px;color:var(--ink2);line-height:1.5}
 .dlg .ico{width:72px;height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center}
 .dlg .row{display:flex;gap:12px;margin-top:8px;width:100%}
@@ -218,12 +253,12 @@ body.admin,body.admin .screen{background:var(--abg)}
 .lnk{height:46px;padding:0 18px;border:none;background:transparent;color:var(--muted);font-size:17px}
 
 /* ---------- admin ---------- */
-.a-head{flex:none;height:72px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--aline)}
+.a-head{flex:none;min-height:72px;padding:10px max(28px, calc((100vw - 1240px) / 2));flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--aline)}
 .a-head nav{display:flex;gap:6px;flex-wrap:wrap}
 .tab{height:44px;padding:0 18px;border-radius:10px;border:none;background:transparent;color:var(--ink2);font-size:16px;font-weight:500}
 .tab.on{background:var(--blue);color:#fff;font-weight:600}
 .pill{height:44px;padding:0 18px;border-radius:22px;border:2px solid #C9D1DA;background:#fff;color:var(--ink2);font-size:15px;font-weight:600;white-space:nowrap}
-.a-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 32px 28px;display:flex;flex-direction:column;gap:14px}
+.a-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px max(32px, calc((100vw - 1240px) / 2)) 28px;display:flex;flex-direction:column;gap:14px}
 .a-main h1{margin:0 0 2px;font-size:28px;font-weight:700}
 .card{background:#fff;border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-size:20px;font-weight:700}
@@ -278,6 +313,7 @@ label.f textarea{height:auto;padding:10px 12px;line-height:1.5;resize:vertical;f
 .stepper button{width:44px;height:44px;border-radius:12px;border:2px solid #C9D1DA;background:#fff;font-size:22px}
 .stepper output{min-width:86px;text-align:center;font-size:18px;font-weight:700}
 .ed-step{display:grid;grid-template-columns:150px minmax(0,1fr) 110px auto;gap:8px;align-items:center}
+@media (max-width:760px){.ed-step{grid-template-columns:1fr 90px;}.ed-step>div:first-child{grid-column:1 / -1}.ed-step .ic{grid-column:1 / -1}}
 .ed-step select{height:46px;border-radius:10px;border:2px solid #D5DBE2;padding:0 8px;font-size:15px;background:#fff}
 .ed-step .ic{display:flex;gap:4px}
 .ed-step .ic button{width:40px;height:44px;border-radius:10px;border:2px solid #D5DBE2;background:#fff;font-size:16px}
@@ -301,7 +337,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '1.6';
+const APP_VERSION = '2.0';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -314,6 +350,7 @@ const END_DELAY = 10000;     // retour automatique à la liste (ms)
 const TAP_GUARD = 450;       // anti double-appui après changement d'écran (ms)
 const SHUFFLE_MS = 1400;     // animation du tirage (ms)
 const MAX_TOPICS = 6, MIN_TOPICS = 2;
+const MIN_TALK_MS = 2 * 60000;   // en dessous : avertissement en rouge à la fin
 const OLD_STEP1 = 'Say: "Code {code}. My name is … and I\'m in class {class}."';
 const NEW_STEP1 = 'Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."';
 
@@ -350,6 +387,7 @@ function fmtDay(ts){ return new Date(ts).toLocaleDateString('fr-CH', {weekday:'l
 function fmtShortDay(ts){ const d = new Date(ts); const wd = d.toLocaleDateString('fr-CH', {weekday:'long'}); return `${wd.charAt(0).toUpperCase()+wd.slice(1)} ${pad(d.getDate())}.${pad(d.getMonth()+1)}`; }
 function fmtTimer(ms){ const t = Math.max(0, Math.floor(ms/1000)); return `${Math.floor(t/60)}:${pad(t%60)}`; }
 function helpLabel(arr){ const m = new Map(); for(const t of arr){ const k = fmtHM(t); m.set(k, (m.get(k) || 0) + 1); } return [...m].map(([k, n]) => n > 1 ? `${k} (×${n})` : k).join(', '); }
+function fmtMinSec(ms){ const t = Math.max(0, Math.floor(ms/1000)), m = Math.floor(t/60), sec = t % 60; return m ? `${m} min ${pad(sec)} s` : `${sec} s`; }
 function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ---------------- état ---------------- */
@@ -404,7 +442,7 @@ const topicTxt = p => `Topic ${p.topic}${p.how === 'choice' ? ' (choisi)' : ''}`
 function testUnit(cl, testId){ if(!cl) return ''; if(testId === cl.testId) return cl.unit || ''; const a = cl.archives.find(x => x.testId === testId); return a ? a.unit || '' : ''; }
 function testName(cl, testId){ const u = testUnit(cl, testId); if(u) return u; const ss = sessionsOf(cl.id, testId); return ss.length ? `Test du ${fmtShortDay(ss[0].startedAt)}` : 'Test sans titre'; }
 const studentName = (cl, sid) => (cl && cl.students.find(s => s.id === sid) || {}).name || '(élève supprimé)';
-function topicsValid(cl){ return !!cl && Array.isArray(cl.topics) && cl.topics.length >= MIN_TOPICS && cl.topics.length <= MAX_TOPICS && cl.topics.every(t => t.title && t.steps && t.steps.length); }
+function topicsValid(cl){ return !!cl && Array.isArray(cl.topics) && cl.topics.length >= MIN_TOPICS && cl.topics.length <= MAX_TOPICS && cl.topics.every(t => t.title && Array.isArray(t.steps)); }
 function topicCounts(ps, n){ const c = Array(n).fill(0); for(const p of ps) if(p.topic >= 1 && p.topic <= n) c[p.topic - 1]++; return c; }
 function countsLabel(ps, n){ return topicCounts(ps, n).map((k, i) => `topic ${i+1} : ${k}`).join(' · '); }
 function testTopicCount(cl, testId){ if(!cl) return 2; const a = testId === cl.testId ? cl.topics : ((cl.archives.find(x => x.testId === testId) || {}).topics || cl.topics); const maxP = Math.max(0, ...passagesOf(cl.id, testId).map(p => p.topic)); return Math.max(MIN_TOPICS, a.length, maxP); }
@@ -588,8 +626,7 @@ function viewHello(sess, f){
   if(cl.mode === 'choice') return viewChoose(cl, st.name, null);
   return `<div class="screen">${sHeader(`${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
   <main class="hello">
-    <p class="hi">Bonjour</p>
-    <h1>${esc(st.name)}</h1>
+    <h1 class="greet"><span class="wave" aria-hidden="true">👋</span><span class="hello-word">Bonjour</span><span class="who">${esc(st.name)}</span></h1>
     <p class="lead">Quand tu veux, touche le bouton pour tirer ton sujet au sort.</p>
     <button type="button" class="btn-draw" data-action="draw">${ICON.dice}Tirer mon sujet</button>
     <button type="button" class="btn-back" data-action="notme">${ICON.back}Ce n'est pas moi</button>
@@ -604,7 +641,7 @@ function viewChoose(cl, name, p){
       <span class="tc-body" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}<span class="tc-pick" lang="fr">${cur ? 'Garder ce topic' : p ? 'Prendre ce topic' : 'Je choisis ce topic'}</span></span></button>`; }).join('');
   return `<div class="screen">${sHeader(p ? `${name} · ${cl.name}` : `${cl.name} · ${cl.unit || ''}`.replace(/ · $/, ''))}
   <main class="choose${N > 3 ? ' many' : ''}">
-    ${p ? '' : `<p class="hi">Bonjour</p><h1>${esc(name)}</h1>`}
+    ${p ? '' : `<h1 class="greet inline"><span class="wave" aria-hidden="true">👋</span><span class="hello-word">Bonjour</span><span class="who">${esc(name)}</span></h1>`}
     ${p ? '' : '<p class="lead">Choisis ton topic.</p>'}
     <div class="cards n${N}${p ? ' has-cur' : ''}">${cards}</div>
     ${p ? '' : `<button type="button" class="btn-back" data-action="notme" style="margin-top:14px">${ICON.back}Ce n'est pas moi</button>`}
@@ -616,13 +653,10 @@ function viewShuffle(cl, p){
 }
 function viewTopic(cl, p, speaking){
   const t = cl.topics[p.topic - 1] || {title:'?', question:'', steps:[]};
+  if(!t.steps || !t.steps.length) return viewTopicSolo(cl, p, t, speaking);
   const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId), topic: '**' + plain(t.title).replace(/[.\s]+$/, '') + '**', num: p.topic };
   const steps = t.steps.map((s, i) => { const [b, l] = colorOf(s.color); return `<li class="step"><span class="step-n" style="background:${l};border-left-color:${b}">${i+1}</span><span class="step-t"><span>${rich(fill(s.text, ctx))}</span></span><span class="step-b" style="background:${s.badge ? l : '#fff'}">${esc(fill(s.badge || '', ctx))}</span></li>`; }).join('');
-  const total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
-  const bottom = speaking
-    ? `<div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring" id="tmring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg><span id="tm">0:00</span><span class="tm-total">/ ${fmtTimer(total)}</span></div>
-       <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
-    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
+  const bottom = bottomBar(p, speaking);
   return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`)}
   <main class="t-main">
     <div class="t-row">
@@ -631,8 +665,34 @@ function viewTopic(cl, p, speaking){
       <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
     </div>
     <p class="t-hint">${speaking ? "Parle calmement et suis les étapes dans l'ordre." : 'Lis les étapes, puis touche <strong>Je commence</strong> au moment où tu commences à parler.'}</p>
-    <ol class="steps" lang="en">${steps}</ol>
+    <ol class="steps${t.steps.length > 8 ? ' dense' : ''}" lang="en">${steps}</ol>
     <div class="t-bottom">${bottom}</div>
+  </main></div>`;
+}
+function bottomBar(p, speaking){
+  const total = Math.max(0.5, Number(S.settings.timerMin) || 3) * 60000;
+  return speaking
+    ? `<div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring" id="tmring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg><span id="tm">0:00</span><span class="tm-total">/ ${fmtTimer(total)}</span></div>
+       <button type="button" class="btn-stop" data-action="finish-ask">${ICON.flag}J'ai terminé</button>`
+    : `${p.how === 'choice' ? `<button type="button" class="btn-change" data-action="change-topic">${ICON.back}Changer de topic</button>` : '<span></span>'}<button type="button" class="btn-go" data-action="start">${ICON.mic}Je commence</button>`;
+}
+function viewTopicSolo(cl, p, t, speaking){
+  const ctx = { code: p.code, cls: cl.name, name: studentName(cl, p.studentId), topic: '**' + plain(t.title).replace(/[.\s]+$/, '') + '**', num: p.topic };
+  return `<div class="screen">${sHeader(`${studentName(cl, p.studentId)} · ${cl.name}`)}
+  <main class="t-main solo">
+    <div class="solo-wrap">
+      <div class="solo-topic">
+        <div class="t-num"><b>TOPIC</b><span>${p.topic}</span></div>
+        <div class="solo-title" lang="en"><b>${rich(fill(t.title, ctx))}</b>${t.question ? `<i>${rich(fill(t.question, ctx))}</i>` : ''}</div>
+      </div>
+      <div class="solo-start">
+        <div class="solo-say"><span class="solo-label">${speaking ? 'Tu as commencé par :' : 'Pour commencer, dis :'}</span>
+          <p lang="en">${rich(fill('"Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}."', ctx).replace(/([?!])(<\/strong>)?\./g, '$1$2'))}</p></div>
+        <div class="t-code"><b>Ton code</b><span>${p.code}</span></div>
+      </div>
+      <p class="t-hint solo-hint">${speaking ? 'Parle calmement, sans lire de texte.' : 'Quand tu es prêt, touche <strong>Je commence</strong> et commence à parler.'}</p>
+    </div>
+    <div class="t-bottom">${bottomBar(p, speaking)}</div>
   </main></div>`;
 }
 function viewEnd(cl, p){
@@ -702,10 +762,14 @@ actions.start = () => {
 };
 actions['finish-ask'] = () => {
   if(S.flow.screen !== 'speaking') return;
-  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Fin du passage">
-    <span class="ico" style="background:#F1F0EC;color:#262626">${ICON.flag.replace('width="28" height="28"','width="34" height="34"')}</span>
-    <h2>Tu as vraiment terminé ?</h2>
-    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Non, je continue</button><button type="button" class="b-big b-dark" data-action="finish">Oui, j'ai terminé</button></div></div>`);
+  const p = getPassage(S.flow.passageId); if(!p || p.startAt == null) return;
+  const el = now() - p.startAt, short = el < MIN_TALK_MS, t = fmtMinSec(el);
+  modal(`<div class="dlg${short ? ' short' : ''}" role="dialog" aria-modal="true" aria-label="Fin du passage">
+    <span class="ico" style="background:${short ? '#FDECEA' : '#F1F0EC'};color:${short ? '#B42318' : '#262626'}">${ICON.flag.replace('width="28" height="28"','width="34" height="34"')}</span>
+    <p class="t-lead">${short ? 'Ton enregistrement ne fait que' : 'Ton enregistrement fait'}</p>
+    <div class="t-big">${t}</div>
+    <h2>${short ? 'As-tu vraiment terminé ?' : 'As-tu terminé ?'}</h2>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Non, je continue</button><button type="button" class="b-big ${short ? 'b-red' : 'b-dark'}" data-action="finish">Oui, j'ai terminé</button></div></div>`);
 };
 actions.finish = () => {
   closeModal();
@@ -1138,7 +1202,7 @@ function blankTopics(){ return [{title:'', question:'', steps:[]},{title:'', que
 actions['new-class'] = () => { ui.edit = { view:'class', id:null, dirty:false, draft:{ name:'', unit:'', mode:'draw', studentsText:'', topics: blankTopics() } }; render(); };
 actions['edit-class'] = el => {
   const c = getClass(el.dataset.id); if(!c) return;
-  ui.edit = { view:'class', id:c.id, dirty:false, draft:{ name:c.name, unit:c.unit || '', mode:c.mode || 'draw', studentsText: c.students.map(s => s.name).join('\n'), topics: JSON.parse(JSON.stringify(c.topics.length === 2 ? c.topics : blankTopics())) } };
+  ui.edit = { view:'class', id:c.id, dirty:false, draft:{ name:c.name, unit:c.unit || '', mode:c.mode || 'draw', studentsText: c.students.map(s => s.name).join('\n'), topics: JSON.parse(JSON.stringify(c.topics.length >= MIN_TOPICS ? c.topics : blankTopics())) } };
   render();
 };
 actions['new-test'] = el => {
@@ -1152,7 +1216,7 @@ actions['new-test'] = el => {
 };
 function viewClassEdit(){
   const d = ui.edit.draft; const n = parseNames(d.studentsText).length;
-  const tps = d.topics.map((_, i) => i).map(i => { const t = d.topics[i]; return `<div class="mini-topic"><span class="tt">TOPIC ${i+1}</span><span class="mt" lang="en">${t.title ? rich(t.title) : '<em style="color:#B42318">pas encore défini</em>'}</span><span class="note">${t.steps.length} étape(s)</span></div>`; }).join('');
+  const tps = d.topics.map((_, i) => i).map(i => { const t = d.topics[i]; return `<div class="mini-topic"><span class="tt">TOPIC ${i+1}</span><span class="mt" lang="en">${t.title ? rich(t.title) : '<em style="color:#B42318">pas encore défini</em>'}</span><span class="note">${t.steps.length ? t.steps.length + ' étape(s)' : 'titre seul'}</span></div>`; }).join('');
   const cl0 = ui.edit.id ? getClass(ui.edit.id) : null;
   const nCur = cl0 ? passagesOf(cl0.id).length : 0;
   const banner = ui.edit.newTest
@@ -1378,12 +1442,22 @@ TOPIC 2: Our planet in 2050 – what will change?
 QUESTION: How will our planet change by 2050?
 [grey] Say: "Code {code}. My name is … !!(first name + last name)!! and my topic is {topic}." | MUST!
 …`;
+function normalizeTopicsText(text){
+  let t = String(text || '').replace(/\r/g, '');
+  // « TOPIC 1: …; TOPIC 2: …» sur une seule ligne
+  t = t.replace(/;\s*(?=(?:#\s*)?TOPIC\s*\d+\s*[:.\-–])/gi, '\n');
+  const lines = t.split('\n').map(l => l.trim()).filter(Boolean);
+  // simple liste de titres, sans « TOPIC n: » ni étapes : un titre par ligne
+  if(lines.length && !lines.some(l => /^#*\s*TOPIC\s*\d+/i.test(l)) && !lines.some(l => /^[-•*]?\s*\[/.test(l)) && !lines.some(l => /^(QUESTION|Q)\s*[:.]/i.test(l)))
+    return lines.map((l, i) => `TOPIC ${i+1}: ${l.replace(/^(\d+\s*[.)\-–:]|[-•*])\s*/, '')}`).join('\n');
+  return lines.join('\n');
+}
 function parseTopics(text){
   const topics = [], errors = []; let cur = null;
-  String(text || '').split(/\r?\n/).forEach((raw, i) => {
+  normalizeTopicsText(text).split('\n').forEach((raw, i) => {
     const line = raw.trim(); if(!line || line === '…' || line === '...') return;
     let m;
-    if((m = line.match(/^#*\s*TOPIC\s*(\d+)\s*[:.\-–]\s*(.+)$/i))){ cur = { n:Number(m[1]), title:m[2].trim(), question:'', steps:[] }; topics.push(cur); return; }
+    if((m = line.match(/^#*\s*TOPIC\s*(\d+)\s*[:.\-–]\s*(.+)$/i))){ cur = { n:Number(m[1]), title:m[2].trim().replace(/\s*;\s*$/, ''), question:'', steps:[] }; if(!cur.title) errors.push(`TOPIC ${m[1]} n'a pas de titre.`); topics.push(cur); return; }
     if(!cur){ errors.push(`Ligne ${i+1} : écris d'abord « TOPIC 1: titre ».`); return; }
     if((m = line.match(/^(QUESTION|Q)\s*[:.]\s*(.+)$/i))){ cur.question = m[2].trim(); return; }
     if((m = line.match(/^[-•*]?\s*\[\s*([^\]]+?)\s*\]\s*(.+)$/))){
@@ -1393,7 +1467,7 @@ function parseTopics(text){
       if(!body){ errors.push(`Ligne ${i+1} : étape vide.`); return; }
       cur.steps.push({ color, text: body, badge }); return;
     }
-    errors.push(`Ligne ${i+1} non comprise : « ${line.slice(0, 50)} ».`);
+    errors.push(`Ligne ${i+1} non comprise : « ${line.slice(0, 50)} ». Une étape commence par une couleur entre crochets, ex. [blue].`);
   });
   const nums = topics.map(t => t.n);
   const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
@@ -1402,7 +1476,6 @@ function parseTopics(text){
   if(topics.length > MAX_TOPICS) errors.push(`Six topics au maximum (le bloc en contient ${topics.length}).`);
   const sorted = [...new Set(nums)].sort((a, b) => a - b);
   if(!dup.length && sorted.some((n, i) => n !== i + 1)) errors.push(`Les topics doivent être numérotés 1, 2, 3… sans trou (trouvé : ${sorted.join(', ')}).`);
-  for(const t of topics) if(!t.steps.length) errors.push(`TOPIC ${t.n} n'a aucune étape.`);
   const result = errors.length ? null : topics.slice().sort((a, b) => a.n - b.n).map(t => ({ title:t.title, question:t.question, steps:t.steps }));
   return { topics: result, errors };
 }
@@ -1412,10 +1485,10 @@ function renderPaste(result){
   let preview = '';
   if(result){
     if(result.errors.length) preview = `<ul class="err-list">${result.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
-    else preview = result.topics.map((t, i) => `<div><strong>TOPIC ${i+1} · ${rich(t.title)}</strong><div class="preview-steps">${t.steps.map(s => `<div><span class="swatch" style="background:${colorOf(s.color)[0]}"></span>${rich(s.text)}${s.badge ? ' <strong>· ' + esc(s.badge) + '</strong>' : ''}</div>`).join('')}</div></div>`).join('');
+    else preview = result.topics.map((t, i) => `<div><strong>TOPIC ${i+1} · ${rich(t.title)}</strong>${t.steps.length ? '' : ' <span class="note">· titre seul</span>'}<div class="preview-steps">${t.steps.map(s => `<div><span class="swatch" style="background:${colorOf(s.color)[0]}"></span>${rich(s.text)}${s.badge ? ' <strong>· ' + esc(s.badge) + '</strong>' : ''}</div>`).join('')}</div></div>`).join('');
   }
   modal(`<div class="dlg wide" role="dialog" aria-modal="true" aria-label="Coller les topics"><h2>Coller les topics</h2>
-    <p>Colle le bloc préparé par Claude avec ta feuille de route. Forme attendue (de 2 à 6 topics : TOPIC 3, TOPIC 4… sur le même modèle) :</p><pre class="code">${esc(TOPIC_EXAMPLE)}</pre>
+    <p>Colle le bloc préparé par Claude avec ta feuille de route (de 2 à 6 topics). Tu peux aussi coller <strong>seulement les titres</strong>, un par ligne ou « TOPIC 1: … ; TOPIC 2: … ». Forme complète :</p><pre class="code">${esc(TOPIC_EXAMPLE)}</pre>
     <label class="f">Bloc à coller<textarea id="paste-in" rows="8" spellcheck="false" autocapitalize="off">${esc(pasteState.text)}</textarea></label>
     ${preview}
     <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-sec" data-action="paste-check">Vérifier</button><button type="button" class="b-big b-blue" data-action="paste-use" ${result && !result.errors.length ? '' : 'disabled style="opacity:.45"'}>Utiliser ces topics</button></div></div>`);
@@ -1435,7 +1508,7 @@ function viewTopicEdit(){
   const block = (t, i) => `<section class="card"><div class="rowx"><span class="mini-topic" style="padding:0;background:none"><span class="tt">TOPIC ${i+1}</span></span><span class="spacer"></span><button type="button" class="btn sm danger" data-action="t-del" data-t="${i}" ${T.length <= MIN_TOPICS ? 'disabled' : ''}>Supprimer ce topic</button></div>
     <label class="f">Titre (en anglais)<input type="text" value="${esc(t.title)}" data-input="tedit" data-k="title" data-t="${i}" spellcheck="false"></label>
     <label class="f">Question (facultatif)<input type="text" value="${esc(t.question)}" data-input="tedit" data-k="question" data-t="${i}" spellcheck="false"></label>
-    <span class="note">Étapes · **gras** · !!rouge!! · {code} et {topic} sont remplacés automatiquement</span>
+    <span class="note">Étapes (facultatives : sans étapes, l'élève ne voit que le titre) · **gras** · !!rouge!! · {code} et {topic} sont remplacés automatiquement</span>
     ${t.steps.map((s, j) => `<div class="ed-step"><div style="display:flex;align-items:center;gap:6px"><span class="swatch" style="background:${colorOf(s.color)[0]};width:18px;height:46px;margin:0;border-radius:6px"></span>${colorSel(s.color, i, j)}</div>
       <input class="inp" type="text" value="${esc(s.text)}" data-input="tedit" data-k="text" data-t="${i}" data-s="${j}" aria-label="Texte de l'étape ${j+1}" spellcheck="false">
       <input class="inp" type="text" value="${esc(s.badge)}" data-input="tedit" data-k="badge" data-t="${i}" data-s="${j}" aria-label="Pastille" placeholder="× 2">
@@ -1463,8 +1536,8 @@ actions['st-down'] = el => { readTopicForm(); const a = ui.edit.tdraft[Number(el
 actions['topics-ok'] = () => {
   readTopicForm(); const T = ui.edit.tdraft;
   for(const t of T){ t.title = clean(t.title); t.question = clean(t.question); t.steps = t.steps.map(s => ({color:s.color, text:clean(s.text), badge:clean(s.badge)})).filter(s => s.text); }
-  const bad = T.findIndex(t => !t.title || !t.steps.length);
-  if(bad >= 0) return toast(`Le topic ${bad+1} doit avoir un titre et au moins une étape.`, true);
+  const bad = T.findIndex(t => !t.title);
+  if(bad >= 0) return toast(`Le topic ${bad+1} doit avoir un titre.`, true);
   if(T.length < MIN_TOPICS || T.length > MAX_TOPICS) return toast('Il faut entre 2 et 6 topics.', true);
   ui.edit.draft.topics = T; ui.edit.tdraft = null; ui.edit.view = 'class'; ui.edit.dirty = true; render(); toast("Topics validés. N'oublie pas d'enregistrer la classe.");
 };

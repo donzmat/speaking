@@ -260,7 +260,8 @@ table.res td.cd{font-weight:700;color:var(--blue)}
 .tag.todo{background:var(--orange-l);color:var(--orange-d)}
 .tag.live{background:var(--blue-l);color:var(--blue);border:none}
 .tag.help{background:#FDECEA;color:#B42318}
-.tablebox{background:#fff;border-radius:16px;overflow:auto}
+.sessrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:#F6F8FA;font-size:15px}
+.tablebox{flex:none;background:#fff;border-radius:16px;overflow:auto}
 .dots3{width:44px;height:40px;border:none;background:transparent;color:var(--muted);font-size:20px;font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -300,7 +301,7 @@ pre.code{background:#F6F8FA;border-radius:10px;padding:12px;font-size:13px;white
    Test oral au pupitre — application autonome (un seul fichier)
    Données : stockées uniquement sur cet appareil (localStorage)
    ========================================================= */
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 const KEY = 'pupitre-v1';
 const NTFY_URL = 'https://ntfy.sh/';
 const PALETTE = {
@@ -970,8 +971,49 @@ function viewResults(){
   <div class="tablebox"><table class="res"><thead><tr><th>Élève</th><th>Code</th><th>Topic</th><th>Séance (fichier audio)</th><th>Dans l'audio</th><th>Durée</th><th>Remarque</th><th><span class="sr">Options</span></th></tr></thead><tbody>${rows}</tbody></table></div>
   ${orphan.length ? `<p class="note">${orphan.length} passage(s) d'élèves retirés de la liste restent dans l'export.</p>` : ''}
   <div class="rowx"><span class="spacer"></span><button type="button" class="btn" data-action="export-csv">Exporter (tableur)</button>
-    <button type="button" class="btn prim" data-action="class-mail">Évaluation terminée : envoyer le récapitulatif</button></div>`;
+    <button type="button" class="btn prim" data-action="class-mail">Évaluation terminée : envoyer le récapitulatif</button></div>
+  ${sessionsCard(cl, tid)}`;
 }
+function sessionsCard(cl, tid){
+  const ss = sessionsOf(cl.id, tid); if(!ss.length) return '';
+  const act = activeSession();
+  const rows = ss.map(x => { const n = S.passages.filter(p => p.sessionId === x.id).length; const live = act && act.id === x.id;
+    return `<div class="sessrow"><span><strong>${esc(fmtShortDay(x.startedAt))}</strong> · top départ à ${fmtClock(x.startedAt)} · ${n} passage(s)${live ? ' · <span class="tag live">en cours</span>' : ''}</span><span class="spacer"></span>
+      <button type="button" class="btn sm danger" data-action="del-session" data-id="${esc(x.id)}">Supprimer</button></div>`; }).join('');
+  return `<section class="card" style="gap:8px"><div class="rowx"><h2>Séances de ce test</h2><span class="spacer"></span><button type="button" class="btn sm danger" data-action="wipe-test">Effacer tous les résultats de ce test</button></div>
+    <p class="note">Pour un essai, une séance démarrée sur la mauvaise classe ou un enregistrement oublié : supprimer une séance efface ses passages, et ces élèves peuvent repasser.</p>${rows}</section>`;
+}
+function dropSessions(ids){
+  const set = new Set(ids);
+  const gone = new Set(S.passages.filter(p => set.has(p.sessionId)).map(p => p.id));
+  if(S.activeSessionId && set.has(S.activeSessionId)) S.activeSessionId = null;
+  if((S.flow.passageId && gone.has(S.flow.passageId)) || (S.flow.screen === 'hello' && !activeSession())) S.flow = {screen:'list'};
+  S.passages = S.passages.filter(p => !set.has(p.sessionId));
+  S.sessions = S.sessions.filter(x => !set.has(x.id));
+  return gone.size;
+}
+actions['del-session'] = el => {
+  const x = getSession(el.dataset.id); if(!x) return;
+  const n = S.passages.filter(p => p.sessionId === x.id).length; const live = activeSession() && activeSession().id === x.id;
+  confirmBox('Supprimer cette séance ?', `Séance du ${esc(fmtDay(x.startedAt))} (${fmtHM(x.startedAt)}).<br>${n ? `<strong>${n} passage(s) seront effacés</strong> et ces élèves pourront repasser.` : 'Elle ne contient aucun passage.'}${live ? '<br>Elle est en cours : elle sera arrêtée, sans mail récapitulatif.' : ''}`, 'Supprimer la séance', 'b-red', () => {
+    const k = dropSessions([x.id]); save(); render(); toast(`Séance supprimée${k ? ` (${k} passage(s) effacé(s))` : ''}.`);
+  });
+};
+actions['wipe-test'] = () => {
+  const cl = getClass(ui.resClassId); if(!cl) return; const tid = ui.resTestId || cl.testId;
+  const ss = sessionsOf(cl.id, tid); const n = passagesOf(cl.id, tid).length;
+  modal(`<div class="dlg" role="dialog" aria-modal="true" aria-label="Effacer les résultats"><h2>Effacer tous les résultats ?</h2>
+    <p>${esc(cl.name)} · ${esc(testName(cl, tid))} : ${ss.length} séance(s) et ${n} passage(s) seront effacés. La classe, la liste d'élèves et les topics restent intacts.</p>
+    <label class="f" style="width:100%;text-align:left">Écris EFFACER pour confirmer<input type="text" id="wipe-test-in" autocapitalize="characters" autocomplete="off"></label>
+    <div class="row"><button type="button" class="b-sec" data-action="modal-close">Annuler</button><button type="button" class="b-big b-red" data-action="wipe-test-ok">Effacer</button></div></div>`);
+};
+actions['wipe-test-ok'] = () => {
+  const v = ($('#wipe-test-in') || {}).value || ''; if(v.trim().toUpperCase() !== 'EFFACER'){ toast('Écris EFFACER pour confirmer.', true); return; }
+  const cl = getClass(ui.resClassId); if(!cl){ closeModal(); return; } const tid = ui.resTestId || cl.testId;
+  closeModal(); const ids = sessionsOf(cl.id, tid).map(x => x.id);
+  dropSessions(ids); S.passages = S.passages.filter(p => !(p.classId === cl.id && p.testId === tid));
+  save(); render(); toast('Résultats du test effacés.');
+};
 actions['res-class'] = el => { ui.resClassId = el.dataset.id; ui.resTestId = null; render(); };
 actions['res-test'] = el => { ui.resTestId = el.dataset.id; render(); };
 actions['row-menu'] = el => {
